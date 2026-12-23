@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-sP43ciU1kMUH009FvUWQvUrftbRo/ykloDWTXvLyVNY='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-LNskThaF18ActzjhIEU0wHxl7lZ5N5YV8EusjVXo9Zo='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -695,15 +695,19 @@
         display: inline-block; /* so it does not break inside */
       }
       .gap-list ul {
-        columns: 12em;
         margin: 0;
         padding: 0 16px 12px 36px;
+      }
+      .gap-list li {
+        padding: 4px 0;
+      }
+      .gap-what {
+        font-weight: bold;
       }
       .gap-list button.link {
         text-align: left;
         text-decoration: underline;
         padding: 6px 0;
-        vertical-align: top;
       }
       .field.lacking > .label {
         color: var(--warn);
@@ -27854,6 +27858,15 @@ function formGaps(answers, labels) {
     }))
   ];
 }
+var whoOf = (text) => text.split("：")[0];
+function groupGaps(gaps) {
+  const groups = new Map;
+  for (const g of gaps) {
+    const what = g.text.split("：").slice(1).join("：");
+    groups.set(what, [...groups.get(what) ?? [], g]);
+  }
+  return [...groups];
+}
 
 // src/form-history.ts
 var PAUSE = 1000;
@@ -28193,7 +28206,15 @@ function show(cls, answers) {
     });
     const was = guide.querySelector("details")?.open;
     guide.replaceChildren(...gaps.length ? [
-      h("details", { class: "card gap-list", open: was ?? gaps.length <= 5 }, h("summary", {}, `還有 ${gaps.length} 項沒填`), h("ul", {}, ...gaps.map((g) => h("li", {}, h("button", { type: "button", class: "link", onClick: () => goTo(g) }, g.text)))))
+      h("details", { class: "card gap-list", open: was ?? gaps.length <= 5 }, h("summary", {}, `還有 ${gaps.length} 項沒填`), h("ul", {}, ...groupGaps(gaps).map(([what, same]) => h("li", {}, h("span", { class: "gap-what" }, `${what}：`), ...same.flatMap((g, i) => [
+        ...i ? ["、"] : [],
+        h("button", {
+          type: "button",
+          class: "link",
+          "aria-label": g.text,
+          onClick: () => goTo(g)
+        }, whoOf(g.text))
+      ])))))
     ] : []);
     later.textContent = gaps.length ? `還有 ${gaps.length} 項沒填，可以先傳。` : "";
     for (const list of LISTS)
