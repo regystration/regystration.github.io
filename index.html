@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-ImKZnBURxXgsVNKWcDQQsgwvgZKu/OAfGmH96+2TdGk='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-sP43ciU1kMUH009FvUWQvUrftbRo/ykloDWTXvLyVNY='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -25560,6 +25560,128 @@ function readBack(arrivals, departures, keys) {
   return same.every((row, i) => keys.every((k) => (row[k] || "") === (departures[i][k] || ""))) ? back : undefined;
 }
 
+// src/schedule.ts
+function monthDay(iso) {
+  const m = /^\d+-(\d+)-(\d+)$/.exec(iso);
+  return m ? `${Number(m[1])}月${Number(m[2])}日` : "";
+}
+function nextDay(iso) {
+  const d = new Date(`${iso}T00:00:00`);
+  if (!iso || Number.isNaN(d.getTime()))
+    return "";
+  d.setDate(d.getDate() + 1);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// src/trips.ts
+var SLOTS = {
+  in: [
+    { value: "早餐前到", label: "需要早餐" },
+    { value: "午餐前到", label: "需要午餐" },
+    { value: "晚餐前到", label: "需要晚餐" },
+    { value: "晚餐後到", label: "當天不需要用餐" }
+  ],
+  out: [
+    { value: "早餐前離開", label: "當天不需要用餐" },
+    { value: "早餐後離開", label: "需要早餐" },
+    { value: "午餐後離開", label: "需要午餐" },
+    { value: "晚餐後離開", label: "需要晚餐" }
+  ]
+};
+var ETA_HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
+function parseEta(text) {
+  const t = text.trim();
+  if (/^0(\.\d+)?$/.test(t)) {
+    const hour = Number(t) * 24;
+    return Math.abs(hour - Math.round(hour)) < 0.000001 ? ETA_HOURS[Math.round(hour)] : undefined;
+  }
+  const m = /^0?(\d{1,2})(?::00){0,2}\s*([ap])\.?m\.?$/i.exec(t);
+  return m ? ETA_HOURS.find((v) => v === `${m[1]} ${m[2].toUpperCase()}M`) : undefined;
+}
+function iso(y, m, d) {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  const ok = t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+  return ok ? t.toISOString().slice(0, 10) : "";
+}
+var dayNumber = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
+var dateOfDay = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
+function dateOptions(days) {
+  if (!days.length)
+    return [];
+  return [dateOfDay(dayNumber(days[0]) - 1), ...days, nextDay(days.at(-1))];
+}
+var dateLabel = (date) => monthDay(date) || date;
+function parseDate(text, options) {
+  const t = text.trim().replace(/\s/g, "");
+  if (/^[3-6]\d{4}$/.test(t))
+    return dateOfDay(Number(t) - 25569);
+  const full = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(t);
+  if (full)
+    return iso(+full[1], +full[2], +full[3]) || undefined;
+  const withYear = (m, d, year) => {
+    const from = options[0] ?? new Date().toISOString().slice(0, 10);
+    const y = Number(from.slice(0, 4));
+    const all = (year ? [year] : [y - 1, y, y + 1]).map((yy) => iso(yy, m, d)).filter(Boolean);
+    const away = (x) => Math.abs(dayNumber(x) - dayNumber(from));
+    return all.sort((a, b) => away(a) - away(b)).slice(0, 1);
+  };
+  const chinese = /^(\d{1,2})月(\d{1,2})[日號号]?$/.exec(t);
+  if (chinese)
+    return withYear(+chinese[1], +chinese[2])[0];
+  const pair = /^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{4}))?$/.exec(t);
+  if (!pair)
+    return;
+  const year = pair[3] ? +pair[3] : undefined;
+  const found = [
+    ...new Set([...withYear(+pair[1], +pair[2], year), ...withYear(+pair[2], +pair[1], year)])
+  ];
+  const offered = found.filter((d) => options.includes(d));
+  if (offered.length === 1)
+    return offered[0];
+  return found.length === 1 ? found[0] : undefined;
+}
+
+// src/attendance.ts
+var INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/g;
+var cleanName = (s) => s.replace(/[\s　]/g, "").replace(INVISIBLE, "");
+var BETWEEN_NAMES = /[、,，;；\n]+|\/(?<!\b[ASD]\/(?=[LPO]\b))|(?<=\p{Script=Han}\s*)[.．。](?=\s*\p{Script=Han})/iu;
+function splitPassengers(text) {
+  let qian = 0;
+  let kun = 0;
+  const names = [];
+  for (const token of text.split(BETWEEN_NAMES)) {
+    const t = token.trim();
+    const count = t.match(/^(乾|坤)\s*[:：]?\s*(\d+)$/);
+    if (count) {
+      if (count[1] === "乾")
+        qian += Number(count[2]);
+      else
+        kun += Number(count[2]);
+      continue;
+    }
+    const name = t.replace(/^(乾|坤)\s*[:：]\s*/, "");
+    if (name)
+      names.push(name);
+  }
+  return { names, qian, kun };
+}
+function passengerEntries(text) {
+  const { names, qian, kun } = splitPassengers(text);
+  return [...names, ...qian ? [`乾 ${qian}`] : [], ...kun ? [`坤 ${kun}`] : []];
+}
+var PASSENGER_SEPARATOR = "、";
+var passengerText = (text) => passengerEntries(text).join(PASSENGER_SEPARATOR);
+function readPassengers(text, { names, before }) {
+  const known = new Set([...names, ...passengerEntries(before)].map(cleanName));
+  const isKnown = (entry) => known.has(cleanName(entry)) || /^[乾坤] \d+$/.test(entry);
+  const entries = passengerEntries(text);
+  return {
+    value: entries.filter(isKnown).join(PASSENGER_SEPARATOR),
+    left: entries.filter((x) => !isKnown(x))
+  };
+}
+
 // src/flag-columns.ts
 var COLUMN_KINDS = ["bool", "text", "int", "choice"];
 var NO_OPTIONS = { hues: {}, staff: false, groupBy: false, nameTag: false };
@@ -25654,116 +25776,6 @@ function canonicalGender(text) {
 // src/qiudao.ts
 var QIUDAO_LABEL = "求道狀況";
 var QIUDAO = ["已求", "未求"];
-
-// src/attendance.ts
-var INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/g;
-var cleanName = (s) => s.replace(/[\s　]/g, "").replace(INVISIBLE, "");
-function splitPassengers(text) {
-  let qian = 0;
-  let kun = 0;
-  const names = [];
-  for (const token of text.split(/[、,，;；/\n]+|(?<=\p{Script=Han}\s*)[.．。](?=\s*\p{Script=Han})/u)) {
-    const t = token.trim();
-    const count = t.match(/^(乾|坤)\s*[:：]?\s*(\d+)$/);
-    if (count) {
-      if (count[1] === "乾")
-        qian += Number(count[2]);
-      else
-        kun += Number(count[2]);
-      continue;
-    }
-    const name = t.replace(/^(乾|坤)\s*[:：]\s*/, "");
-    if (name)
-      names.push(name);
-  }
-  return { names, qian, kun };
-}
-function passengerEntries(text) {
-  const { names, qian, kun } = splitPassengers(text);
-  return [...names, ...qian ? [`乾 ${qian}`] : [], ...kun ? [`坤 ${kun}`] : []];
-}
-
-// src/schedule.ts
-function monthDay(iso) {
-  const m = /^\d+-(\d+)-(\d+)$/.exec(iso);
-  return m ? `${Number(m[1])}月${Number(m[2])}日` : "";
-}
-function nextDay(iso) {
-  const d = new Date(`${iso}T00:00:00`);
-  if (!iso || Number.isNaN(d.getTime()))
-    return "";
-  d.setDate(d.getDate() + 1);
-  const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-// src/trips.ts
-var SLOTS = {
-  in: [
-    { value: "早餐前到", label: "需要早餐" },
-    { value: "午餐前到", label: "需要午餐" },
-    { value: "晚餐前到", label: "需要晚餐" },
-    { value: "晚餐後到", label: "當天不需要用餐" }
-  ],
-  out: [
-    { value: "早餐前離開", label: "當天不需要用餐" },
-    { value: "早餐後離開", label: "需要早餐" },
-    { value: "午餐後離開", label: "需要午餐" },
-    { value: "晚餐後離開", label: "需要晚餐" }
-  ]
-};
-var ETA_HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
-function parseEta(text) {
-  const t = text.trim();
-  if (/^0(\.\d+)?$/.test(t)) {
-    const hour = Number(t) * 24;
-    return Math.abs(hour - Math.round(hour)) < 0.000001 ? ETA_HOURS[Math.round(hour)] : undefined;
-  }
-  const m = /^0?(\d{1,2})(?::00){0,2}\s*([ap])\.?m\.?$/i.exec(t);
-  return m ? ETA_HOURS.find((v) => v === `${m[1]} ${m[2].toUpperCase()}M`) : undefined;
-}
-function iso(y, m, d) {
-  const t = new Date(Date.UTC(y, m - 1, d));
-  const ok = t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
-  return ok ? t.toISOString().slice(0, 10) : "";
-}
-var dayNumber = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
-var dateOfDay = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
-function dateOptions(days) {
-  if (!days.length)
-    return [];
-  return [dateOfDay(dayNumber(days[0]) - 1), ...days, nextDay(days.at(-1))];
-}
-var dateLabel = (date) => monthDay(date) || date;
-function parseDate(text, options) {
-  const t = text.trim().replace(/\s/g, "");
-  if (/^[3-6]\d{4}$/.test(t))
-    return dateOfDay(Number(t) - 25569);
-  const full = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(t);
-  if (full)
-    return iso(+full[1], +full[2], +full[3]) || undefined;
-  const withYear = (m, d, year) => {
-    const from = options[0] ?? new Date().toISOString().slice(0, 10);
-    const y = Number(from.slice(0, 4));
-    const all = (year ? [year] : [y - 1, y, y + 1]).map((yy) => iso(yy, m, d)).filter(Boolean);
-    const away = (x) => Math.abs(dayNumber(x) - dayNumber(from));
-    return all.sort((a, b) => away(a) - away(b)).slice(0, 1);
-  };
-  const chinese = /^(\d{1,2})月(\d{1,2})[日號号]?$/.exec(t);
-  if (chinese)
-    return withYear(+chinese[1], +chinese[2])[0];
-  const pair = /^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{4}))?$/.exec(t);
-  if (!pair)
-    return;
-  const year = pair[3] ? +pair[3] : undefined;
-  const found = [
-    ...new Set([...withYear(+pair[1], +pair[2], year), ...withYear(+pair[2], +pair[1], year)])
-  ];
-  const offered = found.filter((d) => options.includes(d));
-  if (offered.length === 1)
-    return offered[0];
-  return found.length === 1 ? found[0] : undefined;
-}
 
 // src/sheet-columns.ts
 var OLD_REGION_LABEL = "地區/生命體";
@@ -25877,6 +25889,8 @@ function checkCell(c, text) {
   const value = text.trim();
   if (!value)
     return { value };
+  if (c.key === "passengers")
+    return { value: passengerText(value) };
   if (c.kind === "int") {
     const n = halfWidth(value).replace(/^\+/, "");
     if (!/^-?\d+$/.test(n))
@@ -25943,7 +25957,14 @@ function parseTable(text) {
 var quote = (s) => /[\t\n"]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 var tableText = (rows) => rows.map((r) => r.map(quote).join("\t")).join(`
 `);
-function readCell(c, text, types) {
+function readCell(c, text, types, riders) {
+  if (c.key === "passengers") {
+    const { value, left } = readPassengers(text, riders);
+    if (!left.length)
+      return { value };
+    const why = `「${c.label}」只能填名單裡的人，沒有填入「${left.join("、")}」。`;
+    return value ? { value, left: why } : { error: why };
+  }
   const t = text.replace(/\s*\n\s*/g, " ").trim();
   if (c.bool) {
     if (isYes(t))
@@ -25977,7 +25998,7 @@ function findHeader(table, cols) {
   }
   return null;
 }
-function pasteTable(rows, cols, table, at, types, blank) {
+function pasteTable(rows, cols, table, at, types, names, blank) {
   const header = findHeader(table, cols);
   let body = header ? table.slice(header.at + 1) : table;
   while (body.length && body.at(-1).every((t) => !t.trim()))
@@ -25994,7 +26015,10 @@ function pasteTable(rows, cols, table, at, types, blank) {
       const c = target[j];
       if (!c)
         return;
-      const read = readCell(c, text, types);
+      const before = String(row[c.key] ?? "");
+      const read = readCell(c, text, types, { names: names(), before });
+      if ("left" in read && read.left)
+        errors.push(`第 ${n + 1} 列：${read.left}`);
       if ("error" in read)
         errors.push(`第 ${n + 1} 列：${read.error}`);
       else if (read.value || c.key !== "type")
@@ -26161,10 +26185,11 @@ function cellGrid(o, start) {
     button?.focus({ preventScroll: true });
     button?.click();
   }
-  function pickMany(at, e) {
+  function pickMany(at, e, query = "") {
     let text = null;
     const picker = e.picker({
       label: o.label(at),
+      query,
       onChange: (t) => text = t,
       onClose: () => {
         if (!remove())
@@ -26269,10 +26294,12 @@ function cellGrid(o, start) {
     if (key === " " && o.editor(from).kind === "tick")
       return done(tick);
   };
-  editor.oninput = () => {
+  editor.oninput = (ev) => {
     if (editing || !from)
       return;
     const e = o.editor(from);
+    if (e.kind === "many" && e.search && !(ev instanceof InputEvent && ev.isComposing))
+      return searchList();
     if (e.kind === "none") {
       o.refused(e.why);
       return paint();
@@ -26282,6 +26309,19 @@ function cellGrid(o, start) {
     paint();
     editor.inputMode = "text";
   };
+  const searchList = () => {
+    const e = from && o.editor(from);
+    if (!from || e?.kind !== "many" || !e.search)
+      return;
+    const query = editor.value.trim();
+    if (!query)
+      return endEdit(false);
+    setEditing(false);
+    to = from;
+    paint();
+    pickMany(from, e, query);
+  };
+  editor.addEventListener("compositionend", () => setTimeout(() => editing && searchList()));
   const copy = (e) => {
     e.preventDefault();
     e.clipboardData?.setData("text/plain", selectedText());
@@ -27261,6 +27301,7 @@ function searchField(input) {
 function multiselect(opts) {
   const key = opts.key ?? ((v) => v);
   let value = [...opts.value];
+  let query = opts.query ?? "";
   const has = (v) => value.some((x) => key(x) === key(v));
   const text = h("span", { class: "dd-label" });
   const button = h("button", {
@@ -27376,7 +27417,8 @@ function multiselect(opts) {
       { title: opts.otherTitle, options: value.filter((v) => !known.has(key(v))) },
       ...groups
     ];
-    filter.value = "";
+    filter.value = query;
+    query = "";
     draw();
     wrap.append(list);
     wrap.classList.add("dd-open");
@@ -27429,7 +27471,6 @@ function multiselect(opts) {
 
 // src/form-ui.ts
 var iconButtonText = (name, text, onClick, props = {}) => h("button", { type: "button", onClick, ...props }, icon(name), text);
-var PASSENGER_SEPARATOR = "、";
 function passengerPicker(o) {
   return multiselect({
     label: o.label,
@@ -27439,6 +27480,7 @@ function passengerPicker(o) {
     key: cleanName,
     matches: matchesName,
     placeholder: "搜尋姓名或拼音",
+    query: o.query ?? "",
     nothing: "名單裡沒有，請先把這個人加到名單。",
     separator: PASSENGER_SEPARATOR,
     onChange: (list) => o.onChange(list.join(PASSENGER_SEPARATOR)),
@@ -27495,7 +27537,11 @@ function formGrid(o) {
     if (c.bool)
       return { kind: "tick" };
     if (c.key === "passengers")
-      return { kind: "many", picker: (p) => passengerPicker({ ...p, value, names: o.names }) };
+      return {
+        kind: "many",
+        search: true,
+        picker: (p) => passengerPicker({ ...p, value, names: o.names })
+      };
     const choices = c.key === "type" ? o.types : c.choices ?? [];
     if (!choices.length)
       return { kind: "text", int: c.kind === "int" };
@@ -27530,11 +27576,12 @@ function formGrid(o) {
     paint: paintCells,
     write: ({ row, col }, text) => {
       const c = cols[col];
-      const read = readCell(c, text, o.types);
+      const before = String(rows[row]?.[c.key] ?? "");
+      const read = readCell(c, text, o.types, { names: o.names(), before });
       if ("error" in read)
         o.note(`第 ${row + 1} 列：${read.error}`);
       else {
-        o.note("");
+        o.note(read.left ? `第 ${row + 1} 列：${read.left}` : "");
         if (read.value || rows[row])
           change(() => setCell(rowAt(row), c.key, read.value));
       }
@@ -27562,9 +27609,10 @@ function formGrid(o) {
     paste: (a, texts) => {
       let done = { rows: 0, columns: 0, errors: [] };
       change(() => {
-        done = pasteTable(rows, cols, texts, { row: a.top, col: a.left }, o.types, o.blank);
+        const at = { row: a.top, col: a.left };
+        done = pasteTable(rows, cols, texts, at, o.types, o.names, o.blank);
       });
-      o.note(done.errors.length ? [`有 ${done.errors.length} 格沒有貼上：`, ...done.errors.slice(0, 10)].join(`
+      o.note(done.errors.length ? [`有 ${done.errors.length} 格沒有完整貼上：`, ...done.errors.slice(0, 10)].join(`
 `) : "");
       draw();
       return done.rows ? {
