@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-1XDKavFMY1CEM2Kip71BC8O5dkrszaiYvr4Jg+HFFmw='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-qxTQwT5e1S5rL2VistNAzsb4q6vdMFVZPracrpX6rOc='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -28362,7 +28362,7 @@ function show(cls, answers) {
     try {
       await navigator.clipboard.writeText(text);
       unsent = false;
-      result.replaceChildren(h("p", {}, `已複製。填好了就到 WhatsApp 貼上，傳給 ${collector}；還沒填完就先貼給自己，之後打開連結可以接著填。`));
+      result.replaceChildren(h("p", {}, `已複製。填好了就到 WhatsApp 貼上，傳給 ${collector}；還沒填完就先貼給自己。`));
     } catch {
       const area = h("textarea", { rows: 5, readonly: true, "aria-label": "報名連結" });
       area.value = text;
