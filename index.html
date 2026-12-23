@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-LNskThaF18ActzjhIEU0wHxl7lZ5N5YV8EusjVXo9Zo='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-sty2P8MaNIJX/nM3KrozUuvvDMjuTQgogvwlNfmzpns='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -27123,6 +27123,7 @@ var CONTACT_FIELDS = [
   { key: "tutor", label: "聯絡人導師" },
   { key: "life", label: "聯絡人生命體" }
 ];
+var OTHERS = ["in", "out", "listed"];
 var FIXED = {
   participants: ["type", "gender", "name", "tutor", "region", "life", "qiudao", "food", "remark"],
   transport: ["date", "eta", "slot", "driver", "plate", "phone", "passengers", "remark"]
@@ -27159,7 +27160,8 @@ var pack = ({ cls, answers }) => [
   ...answers ? [
     answers.at,
     CONTACT_FIELDS.map((f) => answers.contact[f.key]),
-    ...LISTS.map((l) => packRows(answers[l], packedKeys(cls, l)))
+    ...LISTS.map((l) => packRows(answers[l], packedKeys(cls, l))),
+    ...answers.others ? [OTHERS.map((k) => answers.others[k].join("\t") || 0)] : []
   ] : []
 ];
 var text = (v) => typeof v === "string" ? v : "";
@@ -27215,7 +27217,8 @@ function unpack(v) {
   };
   if (!rest.length)
     return { cls };
-  const [at, contact, participants, arrivals, departures] = rest;
+  const [at, contact, participants, arrivals, departures, others] = rest;
+  const names = (i) => text(list(others)[i]).split("\t", MAX_ROWS).filter(Boolean);
   const [who, phone, tutor, life] = list(contact).map((x) => text(x).trim());
   return {
     cls,
@@ -27224,7 +27227,8 @@ function unpack(v) {
       contact: { name: who ?? "", phone: phone ?? "", tutor: tutor ?? "", life: life ?? "" },
       participants: unpackRows(participants, cls, "participants"),
       arrivals: unpackRows(arrivals, cls, "arrivals"),
-      departures: unpackRows(departures, cls, "departures")
+      departures: unpackRows(departures, cls, "departures"),
+      ...others ? { others: { in: names(0), out: names(1), listed: names(2) } } : {}
     }
   };
 }
@@ -27843,15 +27847,17 @@ function formGaps(answers, labels) {
     const who = t.driver ? `${way(t.direction)} ${t.driver}` : `${way(t.direction)}第 ${t.index + 1} 輛車`;
     return t.missing.map((label) => cell(list, t.index, who, TRIP_KEYS[label]));
   });
+  const { others } = answers;
+  const known = (names, name) => !!names?.some((n) => cleanName(n) === name);
   return [
     ...people,
     ...trips,
-    ...riderGaps([group]).flatMap((r) => r.names.map((name) => ({
+    ...riderGaps([group]).flatMap((r) => r.names.filter((name) => !known(others?.[r.direction], name)).map((name) => ({
       list: listOf(r.direction),
       text: `${name}：坐哪一輛車${r.direction === "in" ? "來" : "回去"}`,
       kind: "rider"
     }))),
-    ...unregisteredPassengers([group]).map((p) => ({
+    ...unregisteredPassengers([group]).filter((p) => !known(others?.listed, p.name)).map((p) => ({
       list: "participants",
       text: `${p.name}：在車上，但不在名單`,
       kind: "stranger"
