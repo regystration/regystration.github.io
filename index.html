@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-qxTQwT5e1S5rL2VistNAzsb4q6vdMFVZPracrpX6rOc='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-ImKZnBURxXgsVNKWcDQQsgwvgZKu/OAfGmH96+2TdGk='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -845,2120 +845,7 @@
   </head>
   <body>
     <main id="form"></main>
-    <script>// src/icons.ts
-var PATHS = {
-  eye: '<path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>',
-  eyeOff: '<path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
-  download: '<path d="M12 3v12"/><path d="M7 10.5l5 5 5-5"/><path d="M4 20h16"/>',
-  print: '<path d="M7 8V3h10v5"/><path d="M7 17H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3"/><path d="M7 13h10v8H7z"/>',
-  diff: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 7v6M9 10h6"/><path d="M9 17h6"/>',
-  upload: '<path d="M12 16V4"/><path d="M7 8.5l5-5 5 5"/><path d="M4 20h16"/>',
-  pencil: '<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>',
-  trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
-  merge: '<path d="M4 4v6a4 4 0 0 0 4 4h4"/><path d="M16 20V10"/><path d="M12 14l4 4 4-4"/>',
-  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
-  down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
-  close: '<path d="M6 6l12 12M18 6L6 18"/>',
-  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
-  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
-  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
-  folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/>',
-  warning: '<path d="M12 3.5L22 20.5H2z"/><path d="M12 10v5"/><path d="M12 17.5v.5"/>',
-  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  check: '<path d="M4 12.5l5 5L20 6.5"/>',
-  text: '<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
-  hash: '<path d="M10 4L8 20M16 4l-2 16M5 9h15M4 15h15"/>',
-  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
-  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
-  play: '<path d="M7 4l13 8-13 8z"/>',
-  back: '<path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/>',
-  personMinus: '<circle cx="9.5" cy="8" r="4"/><path d="M2.5 20a7 7 0 0 1 14 0"/><path d="M16 11h6"/>',
-  color: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-  filter: '<path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/>',
-  more: '<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3" stroke-linecap="round"/>',
-  arrowRight: '<path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>',
-  phone: '<path d="M5 3h3.5l1.5 5-2.5 1.5a11 11 0 0 0 6 6L15 13l5 1.5V18a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
-  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/>',
-  arrive: '<path d="M6 6l12 12"/><path d="M18 8v10H8"/>',
-  depart: '<path d="M6 18L18 6"/><path d="M8 6h10v10"/>'
-};
-function icon(name) {
-  const span = document.createElement("span");
-  span.className = "icon";
-  span.setAttribute("aria-hidden", "true");
-  span.innerHTML = `<svg viewBox="0 0 24 24">${PATHS[name]}</svg>`;
-  return span;
-}
-
-// src/dom.ts
-function h(tag, props = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith("on"))
-      el[k.toLowerCase()] = v;
-    else if (k === "class")
-      el.className = v;
-    else if (v !== false && v != null)
-      el.setAttribute(k, v === true ? "" : String(v));
-  }
-  for (const c of children)
-    if (c != null)
-      el.append(c);
-  return el;
-}
-
-// src/delete-ui.ts
-var isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-var UNDO_KEY = isMac ? "cmd+z" : "ctrl+z";
-var toastTimer;
-function showUndoButtonToast(text, onUndo) {
-  showToast([
-    h("span", {}, text),
-    h("button", { type: "button", class: "undo", onClick: onUndo }, icon("undo"), `復原 (${UNDO_KEY})`)
-  ]);
-}
-function showToast(content, host) {
-  document.querySelector(".toast")?.remove();
-  clearTimeout(toastTimer);
-  const toast = h("div", { class: "toast", role: "status" }, ...content);
-  (host ?? document.body).append(toast);
-  toastTimer = window.setTimeout(() => toast.remove(), 8000);
-}
-function hideToast() {
-  clearTimeout(toastTimer);
-  document.querySelector(".toast")?.remove();
-}
-
-// src/dropdown.ts
-function placeList(list, button) {
-  const r = button.getBoundingClientRect();
-  const below = innerHeight - r.bottom;
-  const up = below < 220 && r.top > below;
-  list.style.minWidth = `${r.width}px`;
-  list.style.left = `${Math.min(r.left, Math.max(0, innerWidth - list.offsetWidth - 8))}px`;
-  list.style.maxHeight = `${Math.max(120, (up ? r.top : below) - 12)}px`;
-  if (up) {
-    list.style.top = "";
-    list.style.bottom = `${innerHeight - r.top + 4}px`;
-  } else {
-    list.style.bottom = "";
-    list.style.top = `${r.bottom + 4}px`;
-  }
-}
-function inWindow(el) {
-  const r = el.getBoundingClientRect();
-  return r.bottom >= 0 && r.top <= innerHeight && r.right >= 0 && r.left <= innerWidth;
-}
-function dropdown(select, optionIcon) {
-  const label = h("span", { class: "dd-label" });
-  const button = h("button", { type: "button", class: "dd-button", "aria-haspopup": "listbox", tabindex: "0" }, label, h("span", { class: "dd-caret", "aria-hidden": "true" }, "▾"));
-  const list = h("div", { class: "dd-list", role: "listbox" });
-  const wrap = h("div", { class: "dd" }, select, button);
-  select.classList.add("dd-native");
-  select.tabIndex = -1;
-  const label0 = select.getAttribute("aria-label");
-  if (label0)
-    button.title = label0;
-  const paint = () => {
-    const o = select.selectedOptions[0];
-    label.textContent = o?.textContent || " ";
-    label.classList.toggle("dd-placeholder", !select.value);
-  };
-  const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
-  Object.defineProperty(select, "value", {
-    get: () => desc.get.call(select),
-    set: (v) => {
-      desc.set.call(select, v);
-      paint();
-    }
-  });
-  select.addEventListener("change", paint);
-  paint();
-  let active = -1;
-  const items = () => [...list.children];
-  const mark = (i) => {
-    active = i;
-    items().forEach((el, j) => el.classList.toggle("dd-active", j === i));
-    items()[i]?.scrollIntoView({ block: "nearest" });
-  };
-  const close = () => {
-    list.remove();
-    wrap.classList.remove("dd-open");
-    document.removeEventListener("pointerdown", outside, true);
-    window.removeEventListener("resize", close);
-    document.removeEventListener("scroll", onScroll, true);
-  };
-  const onScroll = (ev) => {
-    if (!list.contains(ev.target))
-      close();
-  };
-  const outside = (ev) => {
-    if (!wrap.contains(ev.target))
-      close();
-  };
-  const choose = (i) => {
-    const opt = select.options[i];
-    if (!opt || opt.disabled)
-      return;
-    const changed = select.selectedIndex !== i;
-    select.selectedIndex = i;
-    paint();
-    close();
-    button.focus();
-    if (changed)
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-  };
-  const open = () => {
-    if (wrap.classList.contains("dd-open"))
-      return;
-    list.replaceChildren(...[...select.options].map((o, i) => h("div", {
-      role: "option",
-      class: `dd-item${i === select.selectedIndex ? " dd-selected" : ""}${o.disabled ? " dd-disabled" : ""}${o.value ? "" : " dd-placeholder"}`,
-      onPointerdown: (ev) => ev.preventDefault(),
-      onClick: () => choose(i),
-      onMousemove: () => mark(i)
-    }, optionIcon?.(o.value) ?? null, o.textContent || " ")));
-    wrap.append(list);
-    wrap.classList.add("dd-open");
-    placeList(list, button);
-    mark(select.selectedIndex);
-    document.addEventListener("pointerdown", outside, true);
-    window.addEventListener("resize", close);
-    document.addEventListener("scroll", onScroll, true);
-  };
-  button.onclick = () => wrap.classList.contains("dd-open") ? close() : open();
-  button.onkeydown = (ev) => {
-    const isOpen = wrap.classList.contains("dd-open");
-    const n = select.options.length;
-    if (ev.key === "Escape" && isOpen) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      close();
-    } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-      ev.preventDefault();
-      if (!isOpen)
-        return open();
-      mark((active + (ev.key === "ArrowDown" ? 1 : n - 1)) % n);
-    } else if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      if (isOpen)
-        choose(active);
-      else
-        open();
-    } else if (ev.key === "Tab" && isOpen)
-      close();
-  };
-  button.addEventListener("blur", () => {
-    setTimeout(() => {
-      if (!wrap.contains(document.activeElement))
-        close();
-    }, 0);
-  });
-  return wrap;
-}
-
-// src/form-back.ts
-var BACK_KEYS = ["date", "slot"];
-var isBackKey = (key) => BACK_KEYS.some((k) => k === key);
-function tripsBack(arrivals, back, keys) {
-  return arrivals.map((row) => {
-    const out = {};
-    for (const key of keys) {
-      const v = isBackKey(key) ? undefined : row[key];
-      if (v)
-        out[key] = v;
-    }
-    for (const key of BACK_KEYS)
-      if (back[key])
-        out[key] = back[key];
-    return out;
-  });
-}
-function readBack(arrivals, departures, keys) {
-  const [first] = departures;
-  if (!first || arrivals.length !== departures.length)
-    return;
-  const back = {};
-  for (const key of BACK_KEYS) {
-    const v = first[key];
-    if (typeof v === "string" && v)
-      back[key] = v;
-  }
-  const same = tripsBack(arrivals, back, keys);
-  return same.every((row, i) => keys.every((k) => (row[k] || "") === (departures[i][k] || ""))) ? back : undefined;
-}
-
-// src/flag-columns.ts
-var COLUMN_KINDS = ["bool", "text", "int", "choice"];
-var NO_OPTIONS = { hues: {}, staff: false, groupBy: false, nameTag: false };
-var DEFAULT_FLAGS = [
-  {
-    key: "handout",
-    sheet: "participants",
-    label: "中英文講義",
-    kind: "bool",
-    choices: [],
-    removed: false,
-    aliases: [],
-    ...NO_OPTIONS
-  },
-  {
-    key: "makeup",
-    sheet: "participants",
-    label: "補課",
-    kind: "bool",
-    choices: [],
-    removed: false,
-    aliases: [],
-    ...NO_OPTIONS
-  },
-  {
-    key: "overnight",
-    sheet: "participants",
-    label: "留宿",
-    kind: "bool",
-    choices: [],
-    removed: false,
-    aliases: [],
-    ...NO_OPTIONS
-  },
-  {
-    key: "keep_car",
-    sheet: "transport",
-    label: "留車",
-    kind: "bool",
-    choices: [],
-    removed: false,
-    aliases: [],
-    ...NO_OPTIONS
-  }
-];
-function norm(s) {
-  return s.replace(/[\s　]/g, "").replace(/[（(].*$/, "");
-}
-
-// src/participant-types.ts
-var MEMBER_TYPE = "班員";
-var SERVICE_TYPE = "服務";
-var squeeze = (s) => s.replace(/\s/g, "");
-var TYPE_SEP = "＋";
-var SPLIT = /[＋+、，,／/&＆]/;
-var typeParts = (type) => type.split(TYPE_SEP).filter(Boolean);
-var hasType = (p, type) => typeParts(p.type).includes(type);
-var typeConflict = (parts) => parts.includes(MEMBER_TYPE) && parts.includes(SERVICE_TYPE) ? `「${MEMBER_TYPE}」和「${SERVICE_TYPE}」不能同時是一個人的組別。` : undefined;
-var rankIn = (list, t) => {
-  const i = list.indexOf(t);
-  return i < 0 ? list.length : i;
-};
-function joinTypes(parts, list) {
-  const unique = [...new Set(parts.map((t) => t.trim()).filter(Boolean))];
-  return unique.map((t, i) => ({ t, i })).sort((a, b) => rankIn(list, a.t) - rankIn(list, b.t) || a.i - b.i).map((x) => x.t).join(TYPE_SEP);
-}
-var isMember = (p) => hasType(p, MEMBER_TYPE);
-function canonicalType(text, known, blank = MEMBER_TYPE) {
-  const key = squeeze(text);
-  if (!key)
-    return blank;
-  const one = (part) => known.find((k) => squeeze(k) === squeeze(part)) ?? part.trim();
-  const whole = known.find((k) => squeeze(k) === key);
-  if (whole || !SPLIT.test(text))
-    return whole ?? text.trim();
-  return joinTypes(text.split(SPLIT).filter((t) => squeeze(t)).map(one), known);
-}
-
-// src/sexes.ts
-var SEXES = ["乾", "坤"];
-
-// src/gender.ts
-var SPELLINGS = {
-  乾: /^(乾|乾道|男|男性|男生|m|male)$/i,
-  坤: /^(坤|坤道|女|女性|女生|f|female)$/i
-};
-function canonicalGender(text) {
-  const key = text.normalize("NFKC").replace(/[\s\u200B-\u200F\u2060\uFEFF]/g, "");
-  return SEXES.find((sex) => SPELLINGS[sex].test(key)) ?? text.trim();
-}
-
-// src/qiudao.ts
-var QIUDAO_LABEL = "求道狀況";
-var QIUDAO = ["已求", "未求"];
-
-// src/attendance.ts
-var INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/g;
-var cleanName = (s) => s.replace(/[\s　]/g, "").replace(INVISIBLE, "");
-function splitPassengers(text) {
-  let qian = 0;
-  let kun = 0;
-  const names = [];
-  for (const token of text.split(/[、,，;；/\n]+|(?<=\p{Script=Han}\s*)[.．。](?=\s*\p{Script=Han})/u)) {
-    const t = token.trim();
-    const count = t.match(/^(乾|坤)\s*[:：]?\s*(\d+)$/);
-    if (count) {
-      if (count[1] === "乾")
-        qian += Number(count[2]);
-      else
-        kun += Number(count[2]);
-      continue;
-    }
-    const name = t.replace(/^(乾|坤)\s*[:：]\s*/, "");
-    if (name)
-      names.push(name);
-  }
-  return { names, qian, kun };
-}
-function passengerEntries(text) {
-  const { names, qian, kun } = splitPassengers(text);
-  return [...names, ...qian ? [`乾 ${qian}`] : [], ...kun ? [`坤 ${kun}`] : []];
-}
-
-// src/schedule.ts
-function monthDay(iso) {
-  const m = /^\d+-(\d+)-(\d+)$/.exec(iso);
-  return m ? `${Number(m[1])}月${Number(m[2])}日` : "";
-}
-function nextDay(iso) {
-  const d = new Date(`${iso}T00:00:00`);
-  if (!iso || Number.isNaN(d.getTime()))
-    return "";
-  d.setDate(d.getDate() + 1);
-  const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-// src/trips.ts
-var SLOTS = {
-  in: [
-    { value: "早餐前到", label: "需要早餐" },
-    { value: "午餐前到", label: "需要午餐" },
-    { value: "晚餐前到", label: "需要晚餐" },
-    { value: "晚餐後到", label: "當天不需要用餐" }
-  ],
-  out: [
-    { value: "早餐前離開", label: "當天不需要用餐" },
-    { value: "早餐後離開", label: "需要早餐" },
-    { value: "午餐後離開", label: "需要午餐" },
-    { value: "晚餐後離開", label: "需要晚餐" }
-  ]
-};
-var ETA_HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
-function parseEta(text) {
-  const t = text.trim();
-  if (/^0(\.\d+)?$/.test(t)) {
-    const hour = Number(t) * 24;
-    return Math.abs(hour - Math.round(hour)) < 0.000001 ? ETA_HOURS[Math.round(hour)] : undefined;
-  }
-  const m = /^0?(\d{1,2})(?::00){0,2}\s*([ap])\.?m\.?$/i.exec(t);
-  return m ? ETA_HOURS.find((v) => v === `${m[1]} ${m[2].toUpperCase()}M`) : undefined;
-}
-function iso(y, m, d) {
-  const t = new Date(Date.UTC(y, m - 1, d));
-  const ok = t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
-  return ok ? t.toISOString().slice(0, 10) : "";
-}
-var dayNumber = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
-var dateOfDay = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
-function dateOptions(days) {
-  if (!days.length)
-    return [];
-  return [dateOfDay(dayNumber(days[0]) - 1), ...days, nextDay(days.at(-1))];
-}
-var dateLabel = (date) => monthDay(date) || date;
-function parseDate(text, options) {
-  const t = text.trim().replace(/\s/g, "");
-  if (/^[3-6]\d{4}$/.test(t))
-    return dateOfDay(Number(t) - 25569);
-  const full = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(t);
-  if (full)
-    return iso(+full[1], +full[2], +full[3]) || undefined;
-  const withYear = (m, d, year) => {
-    const from = options[0] ?? new Date().toISOString().slice(0, 10);
-    const y = Number(from.slice(0, 4));
-    const all = (year ? [year] : [y - 1, y, y + 1]).map((yy) => iso(yy, m, d)).filter(Boolean);
-    const away = (x) => Math.abs(dayNumber(x) - dayNumber(from));
-    return all.sort((a, b) => away(a) - away(b)).slice(0, 1);
-  };
-  const chinese = /^(\d{1,2})月(\d{1,2})[日號号]?$/.exec(t);
-  if (chinese)
-    return withYear(+chinese[1], +chinese[2])[0];
-  const pair = /^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{4}))?$/.exec(t);
-  if (!pair)
-    return;
-  const year = pair[3] ? +pair[3] : undefined;
-  const found = [
-    ...new Set([...withYear(+pair[1], +pair[2], year), ...withYear(+pair[2], +pair[1], year)])
-  ];
-  const offered = found.filter((d) => options.includes(d));
-  if (offered.length === 1)
-    return offered[0];
-  return found.length === 1 ? found[0] : undefined;
-}
-
-// src/sheet-columns.ts
-var OLD_REGION_LABEL = "地區/生命體";
-var CHECK = "✓";
-var cellValue = (c, v) => c.bool ? v ? CHECK : "" : v == null || v === false ? "" : (c.text ?? String)(String(v));
-var formValue = (c, v) => c.formText && v ? c.formText(String(v)) : cellValue(c, v);
-var flagColumn = (f) => ({
-  key: f.key,
-  label: f.label,
-  width: Math.max(f.kind === "bool" ? 8 : 12, [...f.label].length * 2 + 2),
-  ...f.kind === "bool" ? { bool: true } : f.kind === "int" ? { kind: "int" } : f.kind === "choice" ? { kind: "choice", choices: f.choices } : {},
-  optional: true,
-  aliases: f.aliases,
-  ...f.staff ? { staff: true } : {}
-});
-var carColumns = (flags) => {
-  const own = flags.filter((f) => f.sheet === "transport").map((f) => flagColumn(f));
-  const keep = own.findIndex((c) => c.key === "keep_car") + 1;
-  return [
-    { key: "driver", label: "司機名字", width: 14 },
-    { key: "plate", label: "車牌", width: 12 },
-    { key: "phone", label: "司機電話", width: 18 },
-    ...own.slice(0, keep),
-    {
-      key: "passengers",
-      label: "乘客姓名",
-      width: 50,
-      hint: "多位請用逗號分開，如：陳大文，林美麗"
-    },
-    ...own.slice(keep),
-    { key: "remark", label: "備註", width: 20 }
-  ];
-};
-var tripColumns = (dir, flags, days) => {
-  const slotLabel = (v) => SLOTS[dir].find((s) => s.value === v)?.label ?? v;
-  const car = carColumns(dir === "in" ? flags : flags.filter((f) => f.key !== "keep_car"));
-  return [
-    {
-      key: "date",
-      label: "日期",
-      width: 12,
-      kind: "date",
-      choices: dateOptions(days),
-      text: dateLabel,
-      optional: true
-    },
-    ...dir === "in" ? [
-      {
-        key: "eta",
-        label: "預計到達時間",
-        width: 14,
-        kind: "choice",
-        choices: [...ETA_HOURS],
-        parse: parseEta,
-        optional: true
-      }
-    ] : [],
-    {
-      key: "slot",
-      label: dir === "in" ? "抵達後第一餐" : "離開前最後一餐",
-      width: 18,
-      kind: "choice",
-      choices: (dir === "in" ? SLOTS.in : [...SLOTS.out.slice(1), SLOTS.out[0]]).map((s) => s.value),
-      text: slotLabel,
-      formText: slotLabel,
-      aliases: dir === "in" ? ["乘客幾時到？", "乘客幾時到"] : ["乘客幾時離開？", "乘客幾時離開"],
-      parse: (t) => SLOTS[dir].find((s) => s.label === t)?.value,
-      optional: true
-    },
-    ...car,
-    { key: "assumed", label: "推定", width: 8, bool: true, optional: true, appOnly: true }
-  ];
-};
-function columnsOf(flags, days) {
-  const of = (sheet) => flags.filter((f) => f.sheet === sheet);
-  return {
-    participants: [
-      { key: "type", label: "組別", width: 12, optional: true },
-      {
-        key: "gender",
-        label: "性別",
-        width: 14,
-        kind: "choice",
-        choices: [...SEXES],
-        parse: canonicalGender
-      },
-      { key: "name", label: "姓名", width: 14 },
-      { key: "tutor", label: "導師", width: 12 },
-      { key: "region", label: "地區", width: 12, aliases: [OLD_REGION_LABEL] },
-      { key: "life", label: "生命體", width: 12, optional: true },
-      {
-        key: "qiudao",
-        label: QIUDAO_LABEL,
-        width: 12,
-        kind: "choice",
-        choices: [...QIUDAO],
-        optional: true
-      },
-      ...of("participants").map((f) => flagColumn(f)),
-      { key: "food", label: "食物備註（特別餐等）", width: 24 },
-      { key: "remark", label: "其他備註", width: 28 }
-    ],
-    arrivals: tripColumns("in", flags, days),
-    departures: tripColumns("out", flags, days)
-  };
-}
-var withoutQiudao = (cols, hidden) => hidden ? { ...cols, participants: cols.participants.filter((c) => c.key !== "qiudao") } : cols;
-var halfWidth = (text) => text.replace(/[０-９－＋]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 65248));
-var MAX_INTEGER = 999999999999999;
-function checkCell(c, text) {
-  const value = text.trim();
-  if (!value)
-    return { value };
-  if (c.kind === "int") {
-    const n = halfWidth(value).replace(/^\+/, "");
-    if (!/^-?\d+$/.test(n))
-      return { error: `「${c.label}」只能填整數，「${value}」不是整數。` };
-    const integer = Number(n);
-    if (Math.abs(integer) > MAX_INTEGER)
-      return { error: `「${c.label}」的整數最多可以有 15 位數。` };
-    return { value: String(integer) };
-  }
-  if (c.kind === "date") {
-    const date = parseDate(halfWidth(value), c.choices ?? []);
-    return date ? { value: date } : { error: `「${c.label}」看不懂「${value}」，請寫成「10月4日」的樣子。` };
-  }
-  const hinted = c.formText && c.choices?.find((v) => norm(v) === norm(value));
-  if (hinted)
-    return { value: hinted };
-  const parsed = c.parse?.(halfWidth(value));
-  if (parsed)
-    return { value: parsed };
-  if (c.kind === "choice" && !c.choices?.includes(value))
-    return {
-      error: `「${c.label}」只能填 ${c.choices?.map((v) => formValue(c, v)).join("、")} 其中之一，「${value}」不是選項。`
-    };
-  return { value };
-}
-function isYes(text) {
-  return /^(✓|✔|√|v|x|y|yes|true|1|是|有)$/i.test(text.trim());
-}
-function isNo(text) {
-  return /^(0|n|no|false|否|無)$/i.test(text.trim());
-}
-
-// src/form-cells.ts
-function parseTable(text) {
-  const rows = [[]];
-  let cell = "";
-  let quoted = false;
-  const t = text.replace(/\r\n?/g, `
-`).replace(/\n$/, "");
-  for (let i = 0;i < t.length; i++) {
-    const ch = t[i];
-    if (quoted) {
-      if (ch !== '"')
-        cell += ch;
-      else if (t[i + 1] === '"')
-        cell += t[++i];
-      else
-        quoted = false;
-    } else if (ch === '"' && !cell)
-      quoted = true;
-    else if (ch === "\t" || ch === `
-`) {
-      rows.at(-1).push(cell);
-      cell = "";
-      if (ch === `
-`)
-        rows.push([]);
-    } else
-      cell += ch;
-  }
-  rows.at(-1).push(cell);
-  return rows;
-}
-var quote = (s) => /[\t\n"]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-var tableText = (rows) => rows.map((r) => r.map(quote).join("\t")).join(`
-`);
-function readCell(c, text, types) {
-  const t = text.replace(/\s*\n\s*/g, " ").trim();
-  if (c.bool) {
-    if (isYes(t))
-      return { value: true };
-    return !t || isNo(t) ? { value: "" } : { error: `「${c.label}」只能打勾，「${t}」看不懂。` };
-  }
-  if (c.key === "type") {
-    const type = canonicalType(t, types, "");
-    const conflict = typeConflict(typeParts(type));
-    return conflict ? { error: conflict } : { value: type };
-  }
-  const checked = checkCell(c, t);
-  if ("value" in checked && checked.value && c.kind === "choice" && !c.choices?.includes(checked.value))
-    return { error: `「${c.label}」只能填 ${c.choices?.join("、")}，「${t}」不是選項。` };
-  return checked;
-}
-function setCell(row, key, value) {
-  if (value)
-    row[key] = value;
-  else
-    delete row[key];
-}
-function findHeader(table, cols) {
-  for (const [at, cells] of table.slice(0, 10).entries()) {
-    const found = cells.map((text) => {
-      const name = norm(text);
-      return name ? cols.find((c) => [c.label, ...c.aliases ?? []].some((l) => norm(l) === name)) : undefined;
-    });
-    if (new Set(found.filter(Boolean)).size >= 2)
-      return { at, found };
-  }
-  return null;
-}
-function pasteTable(rows, cols, table, at, types, blank) {
-  const header = findHeader(table, cols);
-  let body = header ? table.slice(header.at + 1) : table;
-  while (body.length && body.at(-1).every((t) => !t.trim()))
-    body = body.slice(0, -1);
-  const width = Math.max(0, ...body.map((r) => r.length));
-  const target = Array.from({ length: width }, (_, i) => header ? header.found[i] : cols[at.col + i]);
-  const errors = [];
-  body.forEach((cells, i) => {
-    const n = at.row + i;
-    while (rows.length <= n)
-      rows.push(blank());
-    const row = rows[n];
-    cells.forEach((text, j) => {
-      const c = target[j];
-      if (!c)
-        return;
-      const read = readCell(c, text, types);
-      if ("error" in read)
-        errors.push(`第 ${n + 1} 列：${read.error}`);
-      else if (read.value || c.key !== "type")
-        setCell(row, c.key, read.value);
-    });
-  });
-  return { rows: body.length, columns: target.filter(Boolean).length, errors };
-}
-
-// src/cell-grid.ts
-function cellGrid(o, start) {
-  let from = start?.from ?? null;
-  let to = start?.to ?? null;
-  let editing = false;
-  let dragging = false;
-  const { host, table } = o;
-  host.classList.add("cell-grid");
-  const editor = h("textarea", {
-    class: "grid-editor",
-    rows: 1,
-    tabindex: start ? "0" : "-1",
-    autocomplete: "off",
-    autocapitalize: "off",
-    spellcheck: "false"
-  });
-  editor.hidden = !start;
-  host.append(editor);
-  const area = () => from && to ? {
-    top: Math.min(from.row, to.row),
-    bottom: Math.max(from.row, to.row),
-    left: Math.min(from.col, to.col),
-    right: Math.max(from.col, to.col)
-  } : null;
-  const selectedText = () => {
-    const a = area();
-    if (!a)
-      return "";
-    const span = (x, y) => Array.from({ length: y - x + 1 }, (_, i) => x + i);
-    return tableText(span(a.top, a.bottom).map((row) => span(a.left, a.right).map((col) => o.text({ row, col }))));
-  };
-  function place() {
-    const active = from && o.td(from);
-    editor.hidden = !active;
-    if (!from || !active)
-      return;
-    const [cell, box] = [active.getBoundingClientRect(), host.getBoundingClientRect()];
-    const { font, textAlign } = getComputedStyle(active);
-    Object.assign(editor.style, {
-      left: `${cell.left - box.left - host.clientLeft + host.scrollLeft}px`,
-      top: `${cell.top - box.top - host.clientTop + host.scrollTop}px`,
-      width: `${cell.width}px`,
-      height: `${cell.height}px`,
-      font,
-      textAlign
-    });
-    editor.setAttribute("aria-label", o.label(from));
-    if (editing)
-      return;
-    editor.value = selectedText();
-    if (document.activeElement === editor)
-      editor.select();
-  }
-  function paint() {
-    o.paint(area(), from, !dragging);
-    place();
-  }
-  const focus = () => {
-    if (!from)
-      return;
-    const e = o.editor(from);
-    editor.inputMode = editing ? e.kind === "text" && e.int ? "numeric" : "text" : "none";
-    editor.focus({ preventScroll: true });
-    if (!editing)
-      editor.select();
-  };
-  const clamp = ({ row, col }) => {
-    const { rows, cols } = o.size();
-    return {
-      row: Math.max(Math.min(row, rows - 1), 0),
-      col: Math.max(Math.min(col, cols - 1), 0)
-    };
-  };
-  const select = (a, b = a, scroll = true) => {
-    from = clamp(a);
-    to = clamp(b);
-    paint();
-    if (scroll)
-      o.td(to)?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  };
-  const release = () => {
-    from = to = null;
-    paint();
-  };
-  const setEditing = (on) => {
-    editing = on;
-    host.classList.toggle("editing", on);
-  };
-  const startEdit = () => {
-    if (!from)
-      return;
-    const e = o.editor(from);
-    if (e.kind === "none")
-      return o.refused(e.why);
-    if (e.kind === "tick")
-      return tick();
-    if (e.kind === "one")
-      return pickOne(from, e);
-    if (e.kind === "many")
-      return pickMany(from, e);
-    setEditing(true);
-    editor.value = o.text(from);
-    to = from;
-    paint();
-    focus();
-    editor.setSelectionRange(editor.value.length, editor.value.length);
-  };
-  const endEdit = (save) => {
-    if (!editing || !from)
-      return;
-    setEditing(false);
-    if (save && editor.value.trim() !== o.text(from))
-      o.write(from, editor.value);
-    paint();
-  };
-  function overCell(picker) {
-    const { left, top, width, height } = editor.style;
-    picker.classList.add("grid-picker");
-    Object.assign(picker.style, { left, top, width, height });
-    host.append(picker);
-    let gone = false;
-    return () => {
-      if (gone)
-        return false;
-      gone = true;
-      picker.remove();
-      return true;
-    };
-  }
-  function pickOne(at, e) {
-    const select = h("select", { "aria-label": o.label(at) }, ...e.options.map((v) => h("option", { value: v.value }, v.text)));
-    select.value = e.value;
-    const picker = dropdown(select);
-    const remove = overCell(picker);
-    const close = () => void (remove() && focus());
-    select.onchange = () => {
-      const text = select.selectedOptions[0]?.value ?? "";
-      close();
-      o.write(at, text);
-      paint();
-    };
-    const closeIfShut = () => picker.classList.contains("dd-open") || close();
-    picker.addEventListener("click", closeIfShut);
-    picker.addEventListener("keydown", (ev) => {
-      if (ev.key === "Tab")
-        ev.preventDefault();
-      if (["Escape", "Enter", " ", "Tab"].includes(ev.key))
-        queueMicrotask(closeIfShut);
-    }, true);
-    picker.addEventListener("focusout", (ev) => {
-      if (!(ev.relatedTarget instanceof Node && picker.contains(ev.relatedTarget)))
-        remove();
-    });
-    const button = picker.querySelector("button");
-    button?.focus({ preventScroll: true });
-    button?.click();
-  }
-  function pickMany(at, e) {
-    let text = null;
-    const picker = e.picker({
-      label: o.label(at),
-      onChange: (t) => text = t,
-      onClose: () => {
-        if (!remove())
-          return;
-        focus();
-        if (text !== null && text !== o.text(at)) {
-          o.write(at, text);
-          paint();
-        }
-      }
-    });
-    const remove = overCell(picker);
-    picker.addEventListener("keydown", (ev) => {
-      if (ev.key === "Tab")
-        ev.preventDefault();
-    });
-    picker.querySelector("button")?.click();
-  }
-  const tick = () => {
-    const a = area();
-    if (a)
-      o.tick(a);
-    paint();
-    focus();
-  };
-  const clear = () => {
-    const a = area();
-    if (a)
-      o.clear(a);
-    paint();
-    focus();
-  };
-  const paste = (text) => {
-    const a = area();
-    if (!a)
-      return;
-    const cells = parseTable(text);
-    const filled = cells.length === 1 && cells[0].length === 1 ? Array.from({ length: a.bottom - a.top + 1 }, () => Array.from({ length: a.right - a.left + 1 }, () => cells[0][0])) : cells;
-    const done = o.paste(a, filled);
-    if (done)
-      select({ row: done.top, col: done.left }, { row: done.bottom, col: done.right });
-    else
-      paint();
-    focus();
-  };
-  const move = (dRow, dCol, extend = false) => {
-    if (!from || !to)
-      return;
-    if (extend)
-      return select(from, { row: to.row + dRow, col: to.col + dCol });
-    select({ row: from.row + dRow, col: from.col + dCol });
-    focus();
-  };
-  const tab = (by) => {
-    if (!from)
-      return;
-    const { cols } = o.size();
-    const n = from.row * cols + from.col + by;
-    select({ row: Math.floor(n / cols), col: (n % cols + cols) % cols });
-    focus();
-  };
-  const ARROWS = {
-    ArrowUp: [-1, 0],
-    ArrowDown: [1, 0],
-    ArrowLeft: [0, -1],
-    ArrowRight: [0, 1]
-  };
-  editor.onkeydown = (e) => {
-    if (e.isComposing || !from)
-      return;
-    const { key } = e;
-    const command = e.ctrlKey || e.metaKey;
-    const { rows, cols, filled } = o.size();
-    const done = (f) => {
-      e.preventDefault();
-      f();
-    };
-    if (key === "Enter")
-      return done(() => (endEdit(true), move(e.shiftKey ? -1 : 1, 0)));
-    if (key === "Tab") {
-      const last = from.row === rows - 1 && from.col === cols - 1;
-      if (e.shiftKey ? !from.row && !from.col : last)
-        return endEdit(true);
-      return done(() => (endEdit(true), tab(e.shiftKey ? -1 : 1)));
-    }
-    if (editing) {
-      if (key === "Escape")
-        done(() => (endEdit(false), focus()));
-      return;
-    }
-    if (key === "Escape" && o.escapes)
-      return done(release);
-    if (command && key.toLowerCase() === "a")
-      return done(() => select({ row: 0, col: 0 }, { row: Math.max(filled - 1, 0), col: cols - 1 }, false));
-    const arrow = ARROWS[key];
-    if (arrow)
-      return done(() => move(...arrow, e.shiftKey));
-    if (key === "F2")
-      return done(startEdit);
-    if (key === "Delete" || key === "Backspace")
-      return done(clear);
-    if (key === " " && o.editor(from).kind === "tick")
-      return done(tick);
-  };
-  editor.oninput = () => {
-    if (editing || !from)
-      return;
-    const e = o.editor(from);
-    if (e.kind === "none") {
-      o.refused(e.why);
-      return paint();
-    }
-    setEditing(true);
-    to = from;
-    paint();
-    editor.inputMode = "text";
-  };
-  const copy = (e) => {
-    e.preventDefault();
-    e.clipboardData?.setData("text/plain", selectedText());
-  };
-  editor.oncopy = (e) => {
-    if (!editing)
-      copy(e);
-  };
-  editor.oncut = (e) => {
-    if (editing)
-      return;
-    copy(e);
-    clear();
-  };
-  editor.onpaste = (e) => {
-    const text = e.clipboardData?.getData("text/plain") ?? "";
-    if (editing && !/[\t\n]/.test(text))
-      return;
-    e.preventDefault();
-    endEdit(false);
-    if (text)
-      paste(text);
-  };
-  editor.onblur = () => {
-    endEdit(true);
-    host.classList.remove("focused");
-  };
-  editor.onfocus = () => host.classList.add("focused");
-  const placeOf = (target) => target instanceof Element && !target.closest("button, a, input, select") ? o.placeOf(target) : null;
-  const press = (at, extend) => {
-    endEdit(true);
-    const { cols, filled } = o.size();
-    const end = {
-      row: at.head === "col" ? Math.max(filled - 1, 0) : at.row,
-      col: at.head === "row" ? cols - 1 : at.col
-    };
-    select(extend && from ? from : at, end, false);
-    focus();
-  };
-  const endDrag = () => {
-    dragging = false;
-    document.removeEventListener("pointerup", endDrag);
-    paint();
-  };
-  table.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button)
-      return;
-    const at = placeOf(e.target);
-    if (!at)
-      return;
-    e.preventDefault();
-    dragging = !at.head;
-    if (dragging)
-      document.addEventListener("pointerup", endDrag);
-    press(at, e.shiftKey);
-  });
-  table.addEventListener("mousedown", (e) => {
-    if (placeOf(e.target))
-      e.preventDefault();
-  });
-  table.addEventListener("pointermove", (e) => {
-    if (!dragging || !from || !to)
-      return;
-    if (!(e.buttons & 1))
-      return endDrag();
-    const target = document.elementFromPoint(e.clientX, e.clientY);
-    const at = target && o.placeOf(target);
-    if (at && !at.head && (at.row !== to.row || at.col !== to.col))
-      select(from, at, false);
-  });
-  editor.addEventListener("pointermove", (e) => {
-    if (dragging && e.buttons & 1 && from)
-      select(from, from, false);
-  });
-  table.addEventListener("dblclick", (e) => {
-    const at = placeOf(e.target);
-    if (at && !at.head)
-      startEdit();
-  });
-  editor.ondblclick = () => {
-    if (!editing)
-      startEdit();
-  };
-  let tapped = false;
-  table.addEventListener("pointerup", (e) => tapped = e.pointerType !== "mouse");
-  table.addEventListener("click", (e) => {
-    if (!tapped)
-      return;
-    tapped = false;
-    const at = placeOf(e.target);
-    if (!at)
-      return;
-    const again = !at.head && host.classList.contains("focused") && at.row === from?.row && at.col === from.col;
-    if (again)
-      startEdit();
-    else
-      press(at, false);
-  });
-  new ResizeObserver(place).observe(table);
-  return {
-    paint,
-    focus,
-    select,
-    endEdit,
-    release,
-    selection: () => from && to ? { from, to } : null
-  };
-}
-
-// node_modules/fflate/esm/browser.js
-var u8 = Uint8Array;
-var u16 = Uint16Array;
-var i32 = Int32Array;
-var fleb = new u8([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 0, 0, 0]);
-var fdeb = new u8([0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 0, 0]);
-var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
-var freb = function(eb, start) {
-  var b = new u16(31);
-  for (var i = 0;i < 31; ++i) {
-    b[i] = start += 1 << eb[i - 1];
-  }
-  var r = new i32(b[30]);
-  for (var i = 1;i < 30; ++i) {
-    for (var j = b[i];j < b[i + 1]; ++j) {
-      r[j] = j - b[i] << 5 | i;
-    }
-  }
-  return { b, r };
-};
-var _a = freb(fleb, 2);
-var fl = _a.b;
-var revfl = _a.r;
-fl[28] = 258, revfl[258] = 28;
-var _b = freb(fdeb, 0);
-var fd = _b.b;
-var revfd = _b.r;
-var rev = new u16(32768);
-for (i = 0;i < 32768; ++i) {
-  x = (i & 43690) >> 1 | (i & 21845) << 1;
-  x = (x & 52428) >> 2 | (x & 13107) << 2;
-  x = (x & 61680) >> 4 | (x & 3855) << 4;
-  rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
-}
-var x;
-var i;
-var hMap = function(cd, mb, r) {
-  var s = cd.length;
-  var i = 0;
-  var l = new u16(mb);
-  for (;i < s; ++i) {
-    if (cd[i])
-      ++l[cd[i] - 1];
-  }
-  var le = new u16(mb);
-  for (i = 1;i < mb; ++i) {
-    le[i] = le[i - 1] + l[i - 1] << 1;
-  }
-  var co;
-  if (r) {
-    co = new u16(1 << mb);
-    var rvb = 15 - mb;
-    for (i = 0;i < s; ++i) {
-      if (cd[i]) {
-        var sv = i << 4 | cd[i];
-        var r_1 = mb - cd[i];
-        var v = le[cd[i] - 1]++ << r_1;
-        for (var m = v | (1 << r_1) - 1;v <= m; ++v) {
-          co[rev[v] >> rvb] = sv;
-        }
-      }
-    }
-  } else {
-    co = new u16(s);
-    for (i = 0;i < s; ++i) {
-      if (cd[i]) {
-        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
-      }
-    }
-  }
-  return co;
-};
-var flt = new u8(288);
-for (i = 0;i < 144; ++i)
-  flt[i] = 8;
-var i;
-for (i = 144;i < 256; ++i)
-  flt[i] = 9;
-var i;
-for (i = 256;i < 280; ++i)
-  flt[i] = 7;
-var i;
-for (i = 280;i < 288; ++i)
-  flt[i] = 8;
-var i;
-var fdt = new u8(32);
-for (i = 0;i < 32; ++i)
-  fdt[i] = 5;
-var i;
-var flm = /* @__PURE__ */ hMap(flt, 9, 0);
-var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
-var fdm = /* @__PURE__ */ hMap(fdt, 5, 0);
-var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
-var max = function(a) {
-  var m = a[0];
-  for (var i = 1;i < a.length; ++i) {
-    if (a[i] > m)
-      m = a[i];
-  }
-  return m;
-};
-var bits = function(d, p, m) {
-  var o = p / 8 | 0;
-  return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
-};
-var bits16 = function(d, p) {
-  var o = p / 8 | 0;
-  return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
-};
-var shft = function(p) {
-  return (p + 7) / 8 | 0;
-};
-var slc = function(v, s, e) {
-  if (s == null || s < 0)
-    s = 0;
-  if (e == null || e > v.length)
-    e = v.length;
-  return new u8(v.subarray(s, e));
-};
-var ec = [
-  "unexpected EOF",
-  "invalid block type",
-  "invalid length/literal",
-  "invalid distance",
-  "stream finished",
-  "no stream handler",
-  ,
-  "no callback",
-  "invalid UTF-8 data",
-  "invalid extra field",
-  "date not in range 1980-2099",
-  "filename too long",
-  "stream finishing",
-  "invalid zip data",
-  "comment too long"
-];
-var err = function(ind, msg, nt) {
-  var e = new Error(msg || ec[ind]);
-  e.code = ind;
-  if (Error.captureStackTrace)
-    Error.captureStackTrace(e, err);
-  if (!nt)
-    throw e;
-  return e;
-};
-var inflt = function(dat, st, buf, dict) {
-  var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
-  var noBuf = !buf, fst = st.i;
-  var resize = noBuf || fst != 2;
-  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, { l: lm, d: dm, m: lbt, n: dbt } = st;
-  if (!sl || final && !lm)
-    return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
-  if (noBuf)
-    buf = new u8(sl * 3);
-  var cbuf = function(l) {
-    var bl = buf.length;
-    if (l > bl) {
-      var nbuf = new u8(Math.max(bl * 2, l));
-      nbuf.set(buf);
-      buf = nbuf;
-    }
-  };
-  do {
-    if (!lm) {
-      final = bits(dat, pos, 1);
-      var type = bits(dat, pos + 1, 3);
-      pos += 3;
-      if (!type) {
-        var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
-        if (t > sl) {
-          if (fst)
-            err(0);
-          break;
-        }
-        if (resize)
-          cbuf(bt + l);
-        buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
-        st.b = bt += l, st.p = pos = t * 8, st.f = final;
-        continue;
-      } else if (type == 1)
-        lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
-      else if (type == 2) {
-        var hLit = bits(dat, pos, 31) + 257, hcLen = bits(dat, pos + 10, 15) + 4;
-        var tl = hLit + bits(dat, pos + 5, 31) + 1;
-        pos += 14;
-        var ldt = new u8(tl);
-        var clt = new u8(19);
-        for (var i = 0;i < hcLen; ++i) {
-          clt[clim[i]] = bits(dat, pos + i * 3, 7);
-        }
-        pos += hcLen * 3;
-        var clb = max(clt), clbmsk = (1 << clb) - 1;
-        var clm = hMap(clt, clb, 1);
-        for (var i = 0;i < tl; ) {
-          var r = clm[bits(dat, pos, clbmsk)];
-          pos += r & 15;
-          var s = r >> 4;
-          if (s < 16) {
-            ldt[i++] = s;
-          } else {
-            var c = 0, n = 0;
-            if (s == 16)
-              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i - 1];
-            else if (s == 17)
-              n = 3 + bits(dat, pos, 7), pos += 3;
-            else if (s == 18)
-              n = 11 + bits(dat, pos, 127), pos += 7;
-            while (n--)
-              ldt[i++] = c;
-          }
-        }
-        var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
-        lbt = max(lt);
-        dbt = max(dt);
-        lm = hMap(lt, lbt, 1);
-        dm = hMap(dt, dbt, 1);
-      } else
-        err(1);
-      if (pos > tbts) {
-        if (fst)
-          err(0);
-        break;
-      }
-    }
-    if (resize)
-      cbuf(bt + 131072);
-    var lms = (1 << lbt) - 1, dms = (1 << dbt) - 1;
-    var lpos = pos;
-    for (;; lpos = pos) {
-      var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
-      pos += c & 15;
-      if (pos > tbts) {
-        if (fst)
-          err(0);
-        break;
-      }
-      if (!c)
-        err(2);
-      if (sym < 256)
-        buf[bt++] = sym;
-      else if (sym == 256) {
-        lpos = pos, lm = null;
-        break;
-      } else {
-        var add = sym - 254;
-        if (sym > 264) {
-          var i = sym - 257, b = fleb[i];
-          add = bits(dat, pos, (1 << b) - 1) + fl[i];
-          pos += b;
-        }
-        var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
-        if (!d)
-          err(3);
-        pos += d & 15;
-        var dt = fd[dsym];
-        if (dsym > 3) {
-          var b = fdeb[dsym];
-          dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
-        }
-        if (pos > tbts) {
-          if (fst)
-            err(0);
-          break;
-        }
-        if (resize)
-          cbuf(bt + 131072);
-        var end = bt + add;
-        if (bt < dt) {
-          var shift = dl - dt, dend = Math.min(dt, end);
-          if (shift + bt < 0)
-            err(3);
-          for (;bt < dend; ++bt)
-            buf[bt] = dict[shift + bt];
-        }
-        for (;bt < end; ++bt)
-          buf[bt] = buf[bt - dt];
-      }
-    }
-    st.l = lm, st.p = lpos, st.b = bt, st.f = final;
-    if (lm)
-      final = 1, st.m = lbt, st.d = dm, st.n = dbt;
-  } while (!final && (resize || bt < buf.length));
-  return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
-};
-var wbits = function(d, p, v) {
-  v <<= p & 7;
-  var o = p / 8 | 0;
-  d[o] |= v;
-  d[o + 1] |= v >> 8;
-};
-var wbits16 = function(d, p, v) {
-  v <<= p & 7;
-  var o = p / 8 | 0;
-  d[o] |= v;
-  d[o + 1] |= v >> 8;
-  d[o + 2] |= v >> 16;
-};
-var hTree = function(d, mb) {
-  var t = [];
-  for (var i = 0;i < d.length; ++i) {
-    if (d[i])
-      t.push({ s: i, f: d[i] });
-  }
-  var s = t.length;
-  var t2 = t.slice();
-  if (s <= 1) {
-    var c = s && t[0].s;
-    var v = new u8(c + 1);
-    v[c] = 1;
-    return { t: v, l: 1 };
-  }
-  t.sort(function(a, b) {
-    return a.f - b.f;
-  });
-  t.push({ s: -1, f: 25001 });
-  var l = t[0], r = t[1], i0 = 0, i1 = 1, i2 = 2;
-  t[0] = { s: -1, f: l.f + r.f, l, r };
-  while (i1 != s - 1) {
-    l = t[t[i0].f < t[i2].f ? i0++ : i2++];
-    r = t[i0 != i1 && t[i0].f < t[i2].f ? i0++ : i2++];
-    t[i1++] = { s: -1, f: l.f + r.f, l, r };
-  }
-  var maxSym = t2[0].s;
-  for (var i = 1;i < s; ++i) {
-    if (t2[i].s > maxSym)
-      maxSym = t2[i].s;
-  }
-  var tr = new u16(maxSym + 1);
-  var mbt = ln(t[i1 - 1], tr, 0);
-  if (mbt > mb) {
-    var i = 0, dt = 0;
-    var lft = mbt - mb, cst = 1 << lft;
-    t2.sort(function(a, b) {
-      return tr[b.s] - tr[a.s] || a.f - b.f;
-    });
-    for (;i < s; ++i) {
-      var i2_1 = t2[i].s;
-      if (tr[i2_1] > mb) {
-        dt += cst - (1 << mbt - tr[i2_1]);
-        tr[i2_1] = mb;
-      } else
-        break;
-    }
-    dt >>= lft;
-    while (dt > 0) {
-      var i2_2 = t2[i].s;
-      if (tr[i2_2] < mb)
-        dt -= 1 << mb - tr[i2_2]++ - 1;
-      else
-        ++i;
-    }
-    for (;i >= 0 && dt; --i) {
-      var i2_3 = t2[i].s;
-      if (tr[i2_3] == mb) {
-        --tr[i2_3];
-        ++dt;
-      }
-    }
-    mbt = mb;
-  }
-  return { t: new u8(tr), l: mbt };
-};
-var ln = function(n, l, d) {
-  return n.s == -1 ? Math.max(ln(n.l, l, d + 1), ln(n.r, l, d + 1)) : l[n.s] = d;
-};
-var lc = function(c) {
-  var s = c.length;
-  while (s && !c[--s])
-    ;
-  var cl = new u16(++s);
-  var cli = 0, cln = c[0], cls = 1;
-  var w = function(v) {
-    cl[cli++] = v;
-  };
-  for (var i = 1;i <= s; ++i) {
-    if (c[i] == cln && i != s)
-      ++cls;
-    else {
-      if (!cln && cls > 2) {
-        for (;cls > 138; cls -= 138)
-          w(32754);
-        if (cls > 2) {
-          w(cls > 10 ? cls - 11 << 5 | 28690 : cls - 3 << 5 | 12305);
-          cls = 0;
-        }
-      } else if (cls > 3) {
-        w(cln), --cls;
-        for (;cls > 6; cls -= 6)
-          w(8304);
-        if (cls > 2)
-          w(cls - 3 << 5 | 8208), cls = 0;
-      }
-      while (cls--)
-        w(cln);
-      cls = 1;
-      cln = c[i];
-    }
-  }
-  return { c: cl.subarray(0, cli), n: s };
-};
-var clen = function(cf, cl) {
-  var l = 0;
-  for (var i = 0;i < cl.length; ++i)
-    l += cf[i] * cl[i];
-  return l;
-};
-var wfblk = function(out, pos, dat) {
-  var s = dat.length;
-  var o = shft(pos + 2);
-  out[o] = s;
-  out[o + 1] = s >> 8;
-  out[o + 2] = out[o] ^ 255;
-  out[o + 3] = out[o + 1] ^ 255;
-  for (var i = 0;i < s; ++i)
-    out[o + i + 4] = dat[i];
-  return (o + 4 + s) * 8;
-};
-var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
-  wbits(out, p++, final);
-  ++lf[256];
-  var _a = hTree(lf, 15), { t: dlt, l: mlb } = _a;
-  var _b = hTree(df, 15), { t: ddt, l: mdb } = _b;
-  var _c = lc(dlt), { c: lclt, n: nlc } = _c;
-  var _d = lc(ddt), { c: lcdt, n: ndc } = _d;
-  var lcfreq = new u16(19);
-  for (var i = 0;i < lclt.length; ++i)
-    ++lcfreq[lclt[i] & 31];
-  for (var i = 0;i < lcdt.length; ++i)
-    ++lcfreq[lcdt[i] & 31];
-  var _e = hTree(lcfreq, 7), { t: lct, l: mlcb } = _e;
-  var nlcc = 19;
-  for (;nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
-    ;
-  var flen = bl + 5 << 3;
-  var ftlen = clen(lf, flt) + clen(df, fdt) + eb;
-  var dtlen = clen(lf, dlt) + clen(df, ddt) + eb + 14 + 3 * nlcc + clen(lcfreq, lct) + 2 * lcfreq[16] + 3 * lcfreq[17] + 7 * lcfreq[18];
-  if (bs >= 0 && flen <= ftlen && flen <= dtlen)
-    return wfblk(out, p, dat.subarray(bs, bs + bl));
-  var lm, ll, dm, dl;
-  wbits(out, p, 1 + (dtlen < ftlen)), p += 2;
-  if (dtlen < ftlen) {
-    lm = hMap(dlt, mlb, 0), ll = dlt, dm = hMap(ddt, mdb, 0), dl = ddt;
-    var llm = hMap(lct, mlcb, 0);
-    wbits(out, p, nlc - 257);
-    wbits(out, p + 5, ndc - 1);
-    wbits(out, p + 10, nlcc - 4);
-    p += 14;
-    for (var i = 0;i < nlcc; ++i)
-      wbits(out, p + 3 * i, lct[clim[i]]);
-    p += 3 * nlcc;
-    var lcts = [lclt, lcdt];
-    for (var it = 0;it < 2; ++it) {
-      var clct = lcts[it];
-      for (var i = 0;i < clct.length; ++i) {
-        var len = clct[i] & 31;
-        wbits(out, p, llm[len]), p += lct[len];
-        if (len > 15)
-          wbits(out, p, clct[i] >> 5 & 127), p += clct[i] >> 12;
-      }
-    }
-  } else {
-    lm = flm, ll = flt, dm = fdm, dl = fdt;
-  }
-  for (var i = 0;i < li; ++i) {
-    var sym = syms[i];
-    if (sym > 255) {
-      var len = sym >> 18 & 31;
-      wbits16(out, p, lm[len + 257]), p += ll[len + 257];
-      if (len > 7)
-        wbits(out, p, sym >> 23 & 31), p += fleb[len];
-      var dst = sym & 31;
-      wbits16(out, p, dm[dst]), p += dl[dst];
-      if (dst > 3)
-        wbits16(out, p, sym >> 5 & 8191), p += fdeb[dst];
-    } else {
-      wbits16(out, p, lm[sym]), p += ll[sym];
-    }
-  }
-  wbits16(out, p, lm[256]);
-  return p + ll[256];
-};
-var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
-var et = /* @__PURE__ */ new u8(0);
-var dflt = function(dat, lvl, plvl, pre, post, st) {
-  var s = st.z == null ? dat.length : st.z;
-  var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7000)) + post);
-  var w = o.subarray(pre, o.length - post);
-  var lst = st.l;
-  var pos = (st.r || 0) & 7, wi = st.w || 0;
-  if (lvl) {
-    if (pos)
-      w[0] = st.r >> 3;
-    var opt = deo[lvl - 1];
-    var n = opt >> 13, c = opt & 8191;
-    var msk_1 = (1 << plvl) - 1;
-    var prev = st.p || new u16(32768), head = st.h || new u16(msk_1 + 1);
-    var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
-    var hsh = function(i) {
-      return (dat[i] ^ dat[i + 1] << bs1_1 ^ dat[i + 2] << bs2_1) & msk_1;
-    };
-    var syms = new i32(25000);
-    var lf = new u16(288), df = new u16(32);
-    var lc_1 = 0, eb = 0, i = st.i || 0, li = 0, bs = wi;
-    for (;i + 2 < s; ++i) {
-      var hv = hsh(i);
-      var imod = i & 32767, pimod = head[hv];
-      prev[imod] = pimod;
-      head[hv] = imod;
-      if (wi <= i) {
-        var rem = s - i;
-        if ((lc_1 > 7000 || li > 24576) && (rem > 423 || !lst)) {
-          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i - bs, pos);
-          li = lc_1 = eb = 0, bs = i;
-          for (var j = 0;j < 286; ++j)
-            lf[j] = 0;
-          for (var j = 0;j < 30; ++j)
-            df[j] = 0;
-        }
-        var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
-        if (rem > 2 && hv == hsh(i - dif)) {
-          var maxn = Math.min(n, rem) - 1;
-          var maxd = Math.min(32767, i);
-          var ml = Math.min(258, rem);
-          while (dif <= maxd && --ch_1 && imod != pimod) {
-            if (dat[i + l] == dat[i + l - dif]) {
-              var nl = 0;
-              for (;nl < ml && dat[i + nl] == dat[i + nl - dif]; ++nl)
-                ;
-              if (nl > l) {
-                l = nl, d = dif;
-                if (nl > maxn)
-                  break;
-                var mmd = Math.min(dif, nl - 2);
-                var md = 0;
-                for (var j = 0;j < mmd; ++j) {
-                  var ti = i - dif + j & 32767;
-                  var pti = prev[ti];
-                  var cd = ti - pti & 32767;
-                  if (cd > md)
-                    md = cd, pimod = ti;
-                }
-              }
-            }
-            imod = pimod, pimod = prev[imod];
-            dif += imod - pimod & 32767;
-          }
-        }
-        if (d) {
-          syms[li++] = 268435456 | revfl[l] << 18 | revfd[d];
-          var lin = revfl[l] & 31, din = revfd[d] & 31;
-          eb += fleb[lin] + fdeb[din];
-          ++lf[257 + lin];
-          ++df[din];
-          wi = i + l;
-          ++lc_1;
-        } else {
-          syms[li++] = dat[i];
-          ++lf[dat[i]];
-        }
-      }
-    }
-    for (i = Math.max(i, wi);i < s; ++i) {
-      syms[li++] = dat[i];
-      ++lf[dat[i]];
-    }
-    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i - bs, pos);
-    if (!lst) {
-      st.r = pos & 7 | w[pos / 8 | 0] << 3;
-      pos -= 7;
-      st.h = head, st.p = prev, st.i = i;
-    }
-  } else {
-    var z = Math.max(s, wi + lst);
-    for (var i = wi;i < z; i += 65535) {
-      var e = i + 65535;
-      if (e >= s) {
-        w[pos / 8 | 0] = lst;
-        e = s;
-      }
-      pos = wfblk(w, pos + 1, dat.subarray(i, e));
-    }
-    st.i = s;
-  }
-  return slc(o, 0, pre + shft(pos) + post);
-};
-var dopt = function(dat, opt, pre, post, st) {
-  if (!st) {
-    st = { l: 1 };
-    if (opt.dictionary) {
-      var dict = opt.dictionary.subarray(-32768);
-      var newDat = new u8(dict.length + dat.length);
-      newDat.set(dict);
-      newDat.set(dat, dict.length);
-      dat = newDat;
-      st.w = dict.length;
-    }
-  }
-  return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post, st);
-};
-function deflateSync(data, opts) {
-  return dopt(data, opts || {}, 0, 0);
-}
-function inflateSync(data, opts) {
-  return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
-}
-var te = typeof TextEncoder != "undefined" && /* @__PURE__ */ new TextEncoder;
-var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder;
-var tds = 0;
-try {
-  td.decode(et, { stream: true });
-  tds = 1;
-} catch (e) {}
-var dutf8 = function(d) {
-  for (var r = "", i = 0;; ) {
-    var c = d[i++];
-    var eb = (c > 127) + (c > 223) + (c > 239);
-    if (i + eb > d.length)
-      return { s: r, r: slc(d, i - 1) };
-    if (!eb)
-      r += String.fromCharCode(c);
-    else if (eb == 3) {
-      c = ((c & 15) << 18 | (d[i++] & 63) << 12 | (d[i++] & 63) << 6 | d[i++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
-    } else if (eb & 1)
-      r += String.fromCharCode((c & 31) << 6 | d[i++] & 63);
-    else
-      r += String.fromCharCode((c & 15) << 12 | (d[i++] & 63) << 6 | d[i++] & 63);
-  }
-};
-function strToU8(str, latin1) {
-  if (latin1) {
-    var ar_1 = new u8(str.length);
-    for (var i = 0;i < str.length; ++i)
-      ar_1[i] = str.charCodeAt(i);
-    return ar_1;
-  }
-  if (te)
-    return te.encode(str);
-  var l = str.length;
-  var ar = new u8(str.length + (str.length >> 1));
-  var ai = 0;
-  var w = function(v) {
-    ar[ai++] = v;
-  };
-  for (var i = 0;i < l; ++i) {
-    if (ai + 5 > ar.length) {
-      var n = new u8(ai + 8 + (l - i << 1));
-      n.set(ar);
-      ar = n;
-    }
-    var c = str.charCodeAt(i);
-    if (c < 128 || latin1)
-      w(c);
-    else if (c < 2048)
-      w(192 | c >> 6), w(128 | c & 63);
-    else if (c > 55295 && c < 57344)
-      c = 65536 + ((c & 1023) << 10) | str.charCodeAt(++i) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
-    else
-      w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
-  }
-  return slc(ar, 0, ai);
-}
-function strFromU8(dat, latin1) {
-  if (latin1) {
-    var r = "";
-    for (var i = 0;i < dat.length; i += 16384)
-      r += String.fromCharCode.apply(null, dat.subarray(i, i + 16384));
-    return r;
-  } else if (td) {
-    return td.decode(dat);
-  } else {
-    var _a = dutf8(dat), { s, r } = _a;
-    if (r.length)
-      err(8);
-    return s;
-  }
-}
-
-// src/form-link.ts
-var FORMAT = 1;
-var MARK = "#f=";
-var MAX_CODE = 60000;
-var LISTS = ["participants", "arrivals", "departures"];
-var CONTACT_FIELDS = [
-  { key: "name", label: "聯絡人姓名" },
-  { key: "phone", label: "聯絡人電話" },
-  { key: "tutor", label: "聯絡人導師" },
-  { key: "life", label: "聯絡人生命體" }
-];
-var FIXED = {
-  participants: ["type", "gender", "name", "tutor", "region", "life", "qiudao", "food", "remark"],
-  transport: ["date", "eta", "slot", "driver", "plate", "phone", "passengers", "remark"]
-};
-var STARTING = ["handout", "makeup", "overnight", "keep_car"];
-var DICTIONARY = strToU8("鳳嬌桂花瓊瑤寶珠月娥素貞娟瑞興福祥添財進水金龍德順永安康平冠廷柏睿品妍宇軒思穎佳蓉哲瑋信宏振東欣妤筱雯怡君玉蘭靜宜詩涵佩珊麗華慧敏雅婷嘉秀英惠珍淑芬美玲文彬榮輝承恩子謙偉倫宗翰家豪建俊傑志明大國強" + "蘇葉謝羅何郭許鄭蔡曾周吳楊劉張王李黃林陳" + "姓名年齡職業衣服尺寸分組房間床位電話馬來西亞國雪蘭莪吉隆坡市加影八打靈檳城怡保新山馬六甲佛堂學習人才教育班會青少年成長營（一）（二）（三）" + "素食蛋奶素不吃牛第一次參加12 AM早餐前到午餐前到晚餐前到晚餐後到早餐前離開早餐後離開午餐後離開晚餐後離開" + '已求\t未求\t乾\t坤\t乾\t坤\t服務\t輔導員\t班員\t班員\t班員\t2026-2027-"],["班員","服務"],0,["","601"],[0,1,2,3],0,0,0,0,');
-var sheetOf = (l) => l === "participants" ? "participants" : "transport";
-var packedKeys = (cls, l) => [
-  ...FIXED[sheetOf(l)],
-  ...cls.flags.filter((f) => f.sheet === sheetOf(l)).map((f) => f.key)
-];
-var packFlag = (f) => {
-  const n = STARTING.findIndex((k) => k === f.key);
-  const usual = DEFAULT_FLAGS.find((d) => d.key === f.key);
-  return n >= 0 && usual?.label === f.label && usual.kind === f.kind ? n : [f.key, f.sheet === "transport" ? 1 : 0, f.label, COLUMN_KINDS.indexOf(f.kind), f.choices];
-};
-function packRows(rows, keys) {
-  const cell = (v) => v === true ? "1" : typeof v === "string" ? v.replace(/[\t\n]+/g, " ") : "";
-  const columns = keys.map((k) => rows.map((r) => cell(r[k])).join("\t").replace(/\t+$/, ""));
-  while (columns.at(-1) === "")
-    columns.pop();
-  return [rows.length, ...columns.map((c) => c || 0)];
-}
-var pack = ({ cls, answers }) => [
-  FORMAT,
-  cls.id,
-  cls.name,
-  cls.place,
-  cls.days,
-  cls.types,
-  cls.noQiudao ? 1 : 0,
-  [cls.collector.name, cls.collector.phone],
-  cls.flags.map(packFlag),
-  ...answers ? [
-    answers.at,
-    CONTACT_FIELDS.map((f) => answers.contact[f.key]),
-    ...LISTS.map((l) => packRows(answers[l], packedKeys(cls, l)))
-  ] : []
-];
-var text = (v) => typeof v === "string" ? v : "";
-var list = (v) => Array.isArray(v) ? v : [];
-var texts = (v) => list(v).filter((x) => typeof x === "string");
-function unpackFlag(v) {
-  if (typeof v === "number") {
-    const usual = DEFAULT_FLAGS.find((d) => d.key === STARTING[v]);
-    if (!usual)
-      return [];
-    const { key, sheet, label, kind, choices } = usual;
-    return [{ key, sheet, label, kind, choices }];
-  }
-  const [key, sheet, label, kind, choices] = list(v);
-  if (!text(key) || !text(label))
-    return [];
-  return [
-    {
-      key: text(key),
-      sheet: sheet === 1 ? "transport" : "participants",
-      label: text(label),
-      kind: typeof kind === "number" && COLUMN_KINDS[kind] || "text",
-      choices: texts(choices)
-    }
-  ];
-}
-var MAX_ROWS = 2000;
-function unpackRows(v, cls, l) {
-  const [count, ...columns] = list(v);
-  const n = typeof count === "number" ? Math.min(Math.max(0, Math.floor(count)), MAX_ROWS) : 0;
-  const rows = Array.from({ length: n }, () => ({}));
-  const ticks = new Set(cls.flags.filter((f) => f.kind === "bool").map((f) => f.key));
-  packedKeys(cls, l).forEach((key, i) => text(columns[i]).split("\t").slice(0, n).forEach((cell, at) => {
-    if (cell)
-      rows[at][key] = ticks.has(key) ? true : cell;
-  }));
-  return rows;
-}
-function unpack(v) {
-  const [, id, name, place, days, types, noQiudao, collector, flags, ...rest] = v;
-  const cls = {
-    id: text(id),
-    name: text(name),
-    place: text(place),
-    days: texts(days),
-    types: texts(types),
-    noQiudao: noQiudao === 1,
-    collector: {
-      name: text(list(collector)[0]),
-      phone: text(list(collector)[1]).replace(/\D/g, "")
-    },
-    flags: list(flags).flatMap(unpackFlag)
-  };
-  if (!rest.length)
-    return { cls };
-  const [at, contact, participants, arrivals, departures] = rest;
-  const [who, phone, tutor, life] = list(contact).map((x) => text(x).trim());
-  return {
-    cls,
-    answers: {
-      at: typeof at === "number" ? at : 0,
-      contact: { name: who ?? "", phone: phone ?? "", tutor: tutor ?? "", life: life ?? "" },
-      participants: unpackRows(participants, cls, "participants"),
-      arrivals: unpackRows(arrivals, cls, "arrivals"),
-      departures: unpackRows(departures, cls, "departures")
-    }
-  };
-}
-var toBase64Url = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join("")).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-var fromBase64Url = (code) => Uint8Array.from(atob(code.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
-var packText = (t) => toBase64Url(deflateSync(strToU8(t), { level: 9, dictionary: DICTIONARY }));
-var encodeForm = (data) => packText(JSON.stringify(pack(data)));
-function decodeForm(code) {
-  const broken = new Error("連結不完整，請重新複製整個連結。");
-  if (code.length > MAX_CODE)
-    throw broken;
-  let data;
-  try {
-    data = JSON.parse(strFromU8(inflateSync(fromBase64Url(code), { dictionary: DICTIONARY })));
-  } catch {
-    throw broken;
-  }
-  if (!Array.isArray(data) || typeof data[0] !== "number")
-    throw broken;
-  if (data[0] > FORMAT)
-    throw new Error("這個連結是較新的版本做的，請更新後再打開。");
-  return unpack(data);
-}
-var formLink = (page, data) => `${page.replace(/#.*$/, "")}${MARK}${encodeForm(data)}`;
-var codesIn = (t) => [
-  ...new Set([...t.matchAll(/#f=([\w-]+)/g)].map((m) => m[1]))
-];
-function formColumns(cls) {
-  const cols = withoutQiudao(columnsOf(cls.flags.map((f) => ({ ...f, removed: false, aliases: [], ...NO_OPTIONS })), cls.days), cls.noQiudao);
-  const shown = (c) => c.filter((x) => !x.appOnly);
-  return {
-    participants: cols.participants,
-    arrivals: shown(cols.arrivals),
-    departures: shown(cols.departures)
-  };
-}
-function fitRow(row, cols) {
-  const out = {};
-  for (const c of cols) {
-    const v = Object.hasOwn(row, c.key) ? row[c.key] : undefined;
-    if (!v)
-      continue;
-    if (c.bool) {
-      if (v === true)
-        out[c.key] = true;
-      continue;
-    }
-    if (typeof v !== "string")
-      continue;
-    const checked = checkCell(c, v);
-    if ("error" in checked || !checked.value)
-      continue;
-    if (c.kind === "choice" && !c.choices?.includes(checked.value))
-      continue;
-    out[c.key] = checked.value;
-  }
-  return out;
-}
-var isBlankRow = (row) => !Object.entries(row).some(([k, v]) => k !== "type" && (v === true || String(v).trim()));
-
-// src/search-field.ts
-function searchField(input) {
-  const clear = h("button", {
-    type: "button",
-    class: "search-clear",
-    "aria-label": "清除搜尋",
-    onMousedown: (ev) => ev.preventDefault(),
-    onClick: () => {
-      input.value = "";
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.focus();
-    }
-  }, icon("close"));
-  return h("span", { class: "search-field" }, input, clear);
-}
-
-// src/multiselect.ts
-function multiselect(opts) {
-  const key = opts.key ?? ((v) => v);
-  let value = [...opts.value];
-  const has = (v) => value.some((x) => key(x) === key(v));
-  const text = h("span", { class: "dd-label" });
-  const button = h("button", {
-    type: "button",
-    class: "dd-button",
-    "aria-haspopup": "listbox",
-    "aria-expanded": "false",
-    "aria-label": opts.label
-  }, ...opts.face ? [] : [text, h("span", { class: "dd-caret", "aria-hidden": "true" }, "▾")]);
-  const filter = h("input", {
-    type: "search",
-    class: "ms-filter",
-    placeholder: opts.placeholder,
-    "aria-label": `${opts.label} 搜尋`
-  });
-  const options = h("div", {
-    class: "ms-options",
-    role: "listbox",
-    "aria-multiselectable": "true",
-    "aria-label": `${opts.label} 選項`
-  });
-  const list = h("div", { class: "dd-list ms-list" }, searchField(filter), options);
-  const wrap = h("div", { class: "dd ms" }, button);
-  const paint = () => {
-    if (opts.face) {
-      button.replaceChildren(opts.face([...value]));
-      return;
-    }
-    text.textContent = value.join(opts.separator) || "（未選）";
-    text.classList.toggle("dd-placeholder", !value.length);
-  };
-  paint();
-  let shown = [];
-  let items = [];
-  let active = -1;
-  const mark = (i, scroll = true) => {
-    active = i;
-    items.forEach(({ el }, j) => el.classList.toggle("dd-active", j === i));
-    if (scroll)
-      items[i]?.el.scrollIntoView({ block: "nearest" });
-  };
-  const toggle = (i) => {
-    const item = items[i];
-    if (!item)
-      return;
-    value = has(item.value) ? value.filter((x) => key(x) !== key(item.value)) : [...value, item.value];
-    for (const x of items)
-      x.el.setAttribute("aria-selected", String(has(x.value)));
-    paint();
-    opts.onChange([...value]);
-    if (isOpen() && button.isConnected)
-      place();
-  };
-  const draw = () => {
-    items = [];
-    const rows = shown.flatMap(({ title, options }) => {
-      const found = options.filter((v) => opts.matches(v, filter.value));
-      if (!found.length)
-        return [];
-      return [
-        h("div", { class: "ms-title", role: "presentation" }, title),
-        ...found.map((v) => {
-          const i = items.length;
-          const el = h("div", {
-            role: "option",
-            class: "dd-item ms-item",
-            "aria-selected": String(has(v)),
-            onClick: () => toggle(i),
-            onMousemove: () => mark(i, false)
-          }, h("span", { class: "ms-tick", "aria-hidden": "true" }), opts.text?.(v) ?? v);
-          items.push({ el, value: v });
-          return el;
-        })
-      ];
-    });
-    options.replaceChildren(...rows.length ? rows : [h("div", { class: "ms-title" }, opts.nothing ?? "沒有符合的姓名")]);
-    mark(items.length ? 0 : -1);
-    options.scrollTop = 0;
-  };
-  const isOpen = () => wrap.classList.contains("dd-open");
-  const close = () => {
-    if (!isOpen())
-      return;
-    wrap.classList.remove("dd-open");
-    button.setAttribute("aria-expanded", "false");
-    list.remove();
-    document.removeEventListener("pointerdown", outside, true);
-    window.removeEventListener("resize", close);
-    document.removeEventListener("scroll", onScroll, true);
-    opts.onClose?.();
-  };
-  const outside = (ev) => {
-    if (!(ev.target instanceof Node && wrap.contains(ev.target)))
-      close();
-  };
-  const onScroll = (ev) => {
-    if (ev.target instanceof Node && list.contains(ev.target))
-      return;
-    if (inWindow(button))
-      place();
-    else
-      close();
-  };
-  let minWidth = 0;
-  const place = () => {
-    placeList(list, button);
-    list.style.minWidth = `${minWidth = Math.max(minWidth, list.offsetWidth)}px`;
-  };
-  const open = () => {
-    const groups = opts.groups();
-    const known = new Set(groups.flatMap((g) => g.options.map(key)));
-    shown = [
-      { title: opts.otherTitle, options: value.filter((v) => !known.has(key(v))) },
-      ...groups
-    ];
-    filter.value = "";
-    draw();
-    wrap.append(list);
-    wrap.classList.add("dd-open");
-    button.setAttribute("aria-expanded", "true");
-    minWidth = 0;
-    place();
-    filter.focus({ preventScroll: true });
-    document.addEventListener("pointerdown", outside, true);
-    window.addEventListener("resize", close);
-    document.addEventListener("scroll", onScroll, true);
-  };
-  button.onclick = () => isOpen() ? close() : open();
-  button.onkeydown = (ev) => {
-    if (ev.key !== "ArrowDown" || isOpen())
-      return;
-    ev.preventDefault();
-    open();
-  };
-  options.onpointerdown = (ev) => ev.preventDefault();
-  options.onmousedown = (ev) => ev.preventDefault();
-  filter.oninput = draw;
-  filter.onkeydown = (ev) => {
-    if (ev.isComposing)
-      return;
-    const n = items.length;
-    if (ev.key === "Escape") {
-      ev.preventDefault();
-      ev.stopPropagation();
-      close();
-      button.focus();
-    } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-      ev.preventDefault();
-      if (n)
-        mark((active + (ev.key === "ArrowDown" ? 1 : n - 1)) % n);
-    } else if (ev.key === "Enter") {
-      ev.preventDefault();
-      toggle(active);
-      filter.select();
-    } else if (ev.key === "Tab") {
-      close();
-      button.focus();
-    }
-  };
-  wrap.addEventListener("focusout", (ev) => {
-    if (ev.relatedTarget instanceof Node && !wrap.contains(ev.relatedTarget))
-      close();
-  });
-  return wrap;
-}
-// node_modules/pinyin-pro/dist/esm/common/constant.mjs
+    <script>// node_modules/pinyin-pro/dist/esm/common/constant.mjs
 var DoubleUnicodePrefixReg = /^[\uD800-\uDBFF]$/;
 var DoubleUnicodeSuffixReg = /^[\uDC00-\uDFFF]$/;
 var DoubleUnicodeReg = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
@@ -27415,7 +25302,2130 @@ function matchesName(name, query) {
   const q = bare(query);
   return !q || matchRanges(bare(name), q, true).length > 0;
 }
+var sortKeys = new Map;
+function sortKey(name) {
+  let key = sortKeys.get(name);
+  if (key === undefined)
+    sortKeys.set(name, key = syllables(name).join(" ").replace(/ü/g, "v"));
+  return key;
+}
+var byPinyin = (a, b) => sortKey(a).localeCompare(sortKey(b)) || a.localeCompare(b);
+var byName = (nameOf) => (a, b) => Number(!nameOf(a)) - Number(!nameOf(b)) || byPinyin(nameOf(a), nameOf(b));
 var labelKeys = new Map;
+
+// src/icons.ts
+var PATHS = {
+  eye: '<path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
+  download: '<path d="M12 3v12"/><path d="M7 10.5l5 5 5-5"/><path d="M4 20h16"/>',
+  print: '<path d="M7 8V3h10v5"/><path d="M7 17H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3"/><path d="M7 13h10v8H7z"/>',
+  diff: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 7v6M9 10h6"/><path d="M9 17h6"/>',
+  upload: '<path d="M12 16V4"/><path d="M7 8.5l5-5 5 5"/><path d="M4 20h16"/>',
+  pencil: '<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+  merge: '<path d="M4 4v6a4 4 0 0 0 4 4h4"/><path d="M16 20V10"/><path d="M12 14l4 4 4-4"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/>',
+  warning: '<path d="M12 3.5L22 20.5H2z"/><path d="M12 10v5"/><path d="M12 17.5v.5"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  check: '<path d="M4 12.5l5 5L20 6.5"/>',
+  text: '<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
+  hash: '<path d="M10 4L8 20M16 4l-2 16M5 9h15M4 15h15"/>',
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  back: '<path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/>',
+  personMinus: '<circle cx="9.5" cy="8" r="4"/><path d="M2.5 20a7 7 0 0 1 14 0"/><path d="M16 11h6"/>',
+  color: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  filter: '<path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/>',
+  more: '<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3" stroke-linecap="round"/>',
+  arrowRight: '<path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>',
+  phone: '<path d="M5 3h3.5l1.5 5-2.5 1.5a11 11 0 0 0 6 6L15 13l5 1.5V18a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  arrive: '<path d="M6 6l12 12"/><path d="M18 8v10H8"/>',
+  depart: '<path d="M6 18L18 6"/><path d="M8 6h10v10"/>'
+};
+function icon(name) {
+  const span = document.createElement("span");
+  span.className = "icon";
+  span.setAttribute("aria-hidden", "true");
+  span.innerHTML = `<svg viewBox="0 0 24 24">${PATHS[name]}</svg>`;
+  return span;
+}
+
+// src/dom.ts
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on"))
+      el[k.toLowerCase()] = v;
+    else if (k === "class")
+      el.className = v;
+    else if (v !== false && v != null)
+      el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of children)
+    if (c != null)
+      el.append(c);
+  return el;
+}
+
+// src/delete-ui.ts
+var isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+var UNDO_KEY = isMac ? "cmd+z" : "ctrl+z";
+var toastTimer;
+function showUndoButtonToast(text, onUndo) {
+  showToast([
+    h("span", {}, text),
+    h("button", { type: "button", class: "undo", onClick: onUndo }, icon("undo"), `復原 (${UNDO_KEY})`)
+  ]);
+}
+function showToast(content, host) {
+  document.querySelector(".toast")?.remove();
+  clearTimeout(toastTimer);
+  const toast = h("div", { class: "toast", role: "status" }, ...content);
+  (host ?? document.body).append(toast);
+  toastTimer = window.setTimeout(() => toast.remove(), 8000);
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  document.querySelector(".toast")?.remove();
+}
+
+// src/dropdown.ts
+function placeList(list, button) {
+  const r = button.getBoundingClientRect();
+  const below = innerHeight - r.bottom;
+  const up = below < 220 && r.top > below;
+  list.style.minWidth = `${r.width}px`;
+  list.style.left = `${Math.min(r.left, Math.max(0, innerWidth - list.offsetWidth - 8))}px`;
+  list.style.maxHeight = `${Math.max(120, (up ? r.top : below) - 12)}px`;
+  if (up) {
+    list.style.top = "";
+    list.style.bottom = `${innerHeight - r.top + 4}px`;
+  } else {
+    list.style.bottom = "";
+    list.style.top = `${r.bottom + 4}px`;
+  }
+}
+function inWindow(el) {
+  const r = el.getBoundingClientRect();
+  return r.bottom >= 0 && r.top <= innerHeight && r.right >= 0 && r.left <= innerWidth;
+}
+function dropdown(select, optionIcon) {
+  const label = h("span", { class: "dd-label" });
+  const button = h("button", { type: "button", class: "dd-button", "aria-haspopup": "listbox", tabindex: "0" }, label, h("span", { class: "dd-caret", "aria-hidden": "true" }, "▾"));
+  const list = h("div", { class: "dd-list", role: "listbox" });
+  const wrap = h("div", { class: "dd" }, select, button);
+  select.classList.add("dd-native");
+  select.tabIndex = -1;
+  const label0 = select.getAttribute("aria-label");
+  if (label0)
+    button.title = label0;
+  const paint = () => {
+    const o = select.selectedOptions[0];
+    label.textContent = o?.textContent || " ";
+    label.classList.toggle("dd-placeholder", !select.value);
+  };
+  const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  Object.defineProperty(select, "value", {
+    get: () => desc.get.call(select),
+    set: (v) => {
+      desc.set.call(select, v);
+      paint();
+    }
+  });
+  select.addEventListener("change", paint);
+  paint();
+  let active = -1;
+  const items = () => [...list.children];
+  const mark = (i) => {
+    active = i;
+    items().forEach((el, j) => el.classList.toggle("dd-active", j === i));
+    items()[i]?.scrollIntoView({ block: "nearest" });
+  };
+  const close = () => {
+    list.remove();
+    wrap.classList.remove("dd-open");
+    document.removeEventListener("pointerdown", outside, true);
+    window.removeEventListener("resize", close);
+    document.removeEventListener("scroll", onScroll, true);
+  };
+  const onScroll = (ev) => {
+    if (!list.contains(ev.target))
+      close();
+  };
+  const outside = (ev) => {
+    if (!wrap.contains(ev.target))
+      close();
+  };
+  const choose = (i) => {
+    const opt = select.options[i];
+    if (!opt || opt.disabled)
+      return;
+    const changed = select.selectedIndex !== i;
+    select.selectedIndex = i;
+    paint();
+    close();
+    button.focus();
+    if (changed)
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const open = () => {
+    if (wrap.classList.contains("dd-open"))
+      return;
+    list.replaceChildren(...[...select.options].map((o, i) => h("div", {
+      role: "option",
+      class: `dd-item${i === select.selectedIndex ? " dd-selected" : ""}${o.disabled ? " dd-disabled" : ""}${o.value ? "" : " dd-placeholder"}`,
+      onPointerdown: (ev) => ev.preventDefault(),
+      onClick: () => choose(i),
+      onMousemove: () => mark(i)
+    }, optionIcon?.(o.value) ?? null, o.textContent || " ")));
+    wrap.append(list);
+    wrap.classList.add("dd-open");
+    placeList(list, button);
+    mark(select.selectedIndex);
+    document.addEventListener("pointerdown", outside, true);
+    window.addEventListener("resize", close);
+    document.addEventListener("scroll", onScroll, true);
+  };
+  button.onclick = () => wrap.classList.contains("dd-open") ? close() : open();
+  button.onkeydown = (ev) => {
+    const isOpen = wrap.classList.contains("dd-open");
+    const n = select.options.length;
+    if (ev.key === "Escape" && isOpen) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      close();
+    } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      if (!isOpen)
+        return open();
+      mark((active + (ev.key === "ArrowDown" ? 1 : n - 1)) % n);
+    } else if (ev.key === "Enter" || ev.key === " ") {
+      ev.preventDefault();
+      if (isOpen)
+        choose(active);
+      else
+        open();
+    } else if (ev.key === "Tab" && isOpen)
+      close();
+  };
+  button.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (!wrap.contains(document.activeElement))
+        close();
+    }, 0);
+  });
+  return wrap;
+}
+
+// src/form-back.ts
+var BACK_KEYS = ["date", "slot"];
+var isBackKey = (key) => BACK_KEYS.some((k) => k === key);
+function tripsBack(arrivals, back, keys) {
+  return arrivals.map((row) => {
+    const out = {};
+    for (const key of keys) {
+      const v = isBackKey(key) ? undefined : row[key];
+      if (v)
+        out[key] = v;
+    }
+    for (const key of BACK_KEYS)
+      if (back[key])
+        out[key] = back[key];
+    return out;
+  });
+}
+function readBack(arrivals, departures, keys) {
+  const [first] = departures;
+  if (!first || arrivals.length !== departures.length)
+    return;
+  const back = {};
+  for (const key of BACK_KEYS) {
+    const v = first[key];
+    if (typeof v === "string" && v)
+      back[key] = v;
+  }
+  const same = tripsBack(arrivals, back, keys);
+  return same.every((row, i) => keys.every((k) => (row[k] || "") === (departures[i][k] || ""))) ? back : undefined;
+}
+
+// src/flag-columns.ts
+var COLUMN_KINDS = ["bool", "text", "int", "choice"];
+var NO_OPTIONS = { hues: {}, staff: false, groupBy: false, nameTag: false };
+var DEFAULT_FLAGS = [
+  {
+    key: "handout",
+    sheet: "participants",
+    label: "中英文講義",
+    kind: "bool",
+    choices: [],
+    removed: false,
+    aliases: [],
+    ...NO_OPTIONS
+  },
+  {
+    key: "makeup",
+    sheet: "participants",
+    label: "補課",
+    kind: "bool",
+    choices: [],
+    removed: false,
+    aliases: [],
+    ...NO_OPTIONS
+  },
+  {
+    key: "overnight",
+    sheet: "participants",
+    label: "留宿",
+    kind: "bool",
+    choices: [],
+    removed: false,
+    aliases: [],
+    ...NO_OPTIONS
+  },
+  {
+    key: "keep_car",
+    sheet: "transport",
+    label: "留車",
+    kind: "bool",
+    choices: [],
+    removed: false,
+    aliases: [],
+    ...NO_OPTIONS
+  }
+];
+function norm(s) {
+  return s.replace(/[\s　]/g, "").replace(/[（(].*$/, "");
+}
+
+// src/participant-types.ts
+var MEMBER_TYPE = "班員";
+var SERVICE_TYPE = "服務";
+var squeeze = (s) => s.replace(/\s/g, "");
+var TYPE_SEP = "＋";
+var SPLIT = /[＋+、，,／/&＆]/;
+var typeParts = (type) => type.split(TYPE_SEP).filter(Boolean);
+var hasType = (p, type) => typeParts(p.type).includes(type);
+var typeConflict = (parts) => parts.includes(MEMBER_TYPE) && parts.includes(SERVICE_TYPE) ? `「${MEMBER_TYPE}」和「${SERVICE_TYPE}」不能同時是一個人的組別。` : undefined;
+var rankIn = (list, t) => {
+  const i = list.indexOf(t);
+  return i < 0 ? list.length : i;
+};
+function joinTypes(parts, list) {
+  const unique = [...new Set(parts.map((t) => t.trim()).filter(Boolean))];
+  return unique.map((t, i) => ({ t, i })).sort((a, b) => rankIn(list, a.t) - rankIn(list, b.t) || a.i - b.i).map((x) => x.t).join(TYPE_SEP);
+}
+var isMember = (p) => hasType(p, MEMBER_TYPE);
+function canonicalType(text, known, blank = MEMBER_TYPE) {
+  const key = squeeze(text);
+  if (!key)
+    return blank;
+  const one = (part) => known.find((k) => squeeze(k) === squeeze(part)) ?? part.trim();
+  const whole = known.find((k) => squeeze(k) === key);
+  if (whole || !SPLIT.test(text))
+    return whole ?? text.trim();
+  return joinTypes(text.split(SPLIT).filter((t) => squeeze(t)).map(one), known);
+}
+
+// src/sexes.ts
+var SEXES = ["乾", "坤"];
+
+// src/gender.ts
+var SPELLINGS = {
+  乾: /^(乾|乾道|男|男性|男生|m|male)$/i,
+  坤: /^(坤|坤道|女|女性|女生|f|female)$/i
+};
+function canonicalGender(text) {
+  const key = text.normalize("NFKC").replace(/[\s\u200B-\u200F\u2060\uFEFF]/g, "");
+  return SEXES.find((sex) => SPELLINGS[sex].test(key)) ?? text.trim();
+}
+
+// src/qiudao.ts
+var QIUDAO_LABEL = "求道狀況";
+var QIUDAO = ["已求", "未求"];
+
+// src/attendance.ts
+var INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/g;
+var cleanName = (s) => s.replace(/[\s　]/g, "").replace(INVISIBLE, "");
+function splitPassengers(text) {
+  let qian = 0;
+  let kun = 0;
+  const names = [];
+  for (const token of text.split(/[、,，;；/\n]+|(?<=\p{Script=Han}\s*)[.．。](?=\s*\p{Script=Han})/u)) {
+    const t = token.trim();
+    const count = t.match(/^(乾|坤)\s*[:：]?\s*(\d+)$/);
+    if (count) {
+      if (count[1] === "乾")
+        qian += Number(count[2]);
+      else
+        kun += Number(count[2]);
+      continue;
+    }
+    const name = t.replace(/^(乾|坤)\s*[:：]\s*/, "");
+    if (name)
+      names.push(name);
+  }
+  return { names, qian, kun };
+}
+function passengerEntries(text) {
+  const { names, qian, kun } = splitPassengers(text);
+  return [...names, ...qian ? [`乾 ${qian}`] : [], ...kun ? [`坤 ${kun}`] : []];
+}
+
+// src/schedule.ts
+function monthDay(iso) {
+  const m = /^\d+-(\d+)-(\d+)$/.exec(iso);
+  return m ? `${Number(m[1])}月${Number(m[2])}日` : "";
+}
+function nextDay(iso) {
+  const d = new Date(`${iso}T00:00:00`);
+  if (!iso || Number.isNaN(d.getTime()))
+    return "";
+  d.setDate(d.getDate() + 1);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// src/trips.ts
+var SLOTS = {
+  in: [
+    { value: "早餐前到", label: "需要早餐" },
+    { value: "午餐前到", label: "需要午餐" },
+    { value: "晚餐前到", label: "需要晚餐" },
+    { value: "晚餐後到", label: "當天不需要用餐" }
+  ],
+  out: [
+    { value: "早餐前離開", label: "當天不需要用餐" },
+    { value: "早餐後離開", label: "需要早餐" },
+    { value: "午餐後離開", label: "需要午餐" },
+    { value: "晚餐後離開", label: "需要晚餐" }
+  ]
+};
+var ETA_HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
+function parseEta(text) {
+  const t = text.trim();
+  if (/^0(\.\d+)?$/.test(t)) {
+    const hour = Number(t) * 24;
+    return Math.abs(hour - Math.round(hour)) < 0.000001 ? ETA_HOURS[Math.round(hour)] : undefined;
+  }
+  const m = /^0?(\d{1,2})(?::00){0,2}\s*([ap])\.?m\.?$/i.exec(t);
+  return m ? ETA_HOURS.find((v) => v === `${m[1]} ${m[2].toUpperCase()}M`) : undefined;
+}
+function iso(y, m, d) {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  const ok = t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+  return ok ? t.toISOString().slice(0, 10) : "";
+}
+var dayNumber = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
+var dateOfDay = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
+function dateOptions(days) {
+  if (!days.length)
+    return [];
+  return [dateOfDay(dayNumber(days[0]) - 1), ...days, nextDay(days.at(-1))];
+}
+var dateLabel = (date) => monthDay(date) || date;
+function parseDate(text, options) {
+  const t = text.trim().replace(/\s/g, "");
+  if (/^[3-6]\d{4}$/.test(t))
+    return dateOfDay(Number(t) - 25569);
+  const full = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(t);
+  if (full)
+    return iso(+full[1], +full[2], +full[3]) || undefined;
+  const withYear = (m, d, year) => {
+    const from = options[0] ?? new Date().toISOString().slice(0, 10);
+    const y = Number(from.slice(0, 4));
+    const all = (year ? [year] : [y - 1, y, y + 1]).map((yy) => iso(yy, m, d)).filter(Boolean);
+    const away = (x) => Math.abs(dayNumber(x) - dayNumber(from));
+    return all.sort((a, b) => away(a) - away(b)).slice(0, 1);
+  };
+  const chinese = /^(\d{1,2})月(\d{1,2})[日號号]?$/.exec(t);
+  if (chinese)
+    return withYear(+chinese[1], +chinese[2])[0];
+  const pair = /^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{4}))?$/.exec(t);
+  if (!pair)
+    return;
+  const year = pair[3] ? +pair[3] : undefined;
+  const found = [
+    ...new Set([...withYear(+pair[1], +pair[2], year), ...withYear(+pair[2], +pair[1], year)])
+  ];
+  const offered = found.filter((d) => options.includes(d));
+  if (offered.length === 1)
+    return offered[0];
+  return found.length === 1 ? found[0] : undefined;
+}
+
+// src/sheet-columns.ts
+var OLD_REGION_LABEL = "地區/生命體";
+var CHECK = "✓";
+var cellValue = (c, v) => c.bool ? v ? CHECK : "" : v == null || v === false ? "" : (c.text ?? String)(String(v));
+var formValue = (c, v) => c.formText && v ? c.formText(String(v)) : cellValue(c, v);
+var flagColumn = (f) => ({
+  key: f.key,
+  label: f.label,
+  width: Math.max(f.kind === "bool" ? 8 : 12, [...f.label].length * 2 + 2),
+  ...f.kind === "bool" ? { bool: true } : f.kind === "int" ? { kind: "int" } : f.kind === "choice" ? { kind: "choice", choices: f.choices } : {},
+  optional: true,
+  aliases: f.aliases,
+  ...f.staff ? { staff: true } : {}
+});
+var carColumns = (flags) => {
+  const own = flags.filter((f) => f.sheet === "transport").map((f) => flagColumn(f));
+  const keep = own.findIndex((c) => c.key === "keep_car") + 1;
+  return [
+    { key: "driver", label: "司機名字", width: 14 },
+    { key: "plate", label: "車牌", width: 12 },
+    { key: "phone", label: "司機電話", width: 18 },
+    ...own.slice(0, keep),
+    {
+      key: "passengers",
+      label: "乘客姓名",
+      width: 50,
+      hint: "多位請用逗號分開，如：陳大文，林美麗"
+    },
+    ...own.slice(keep),
+    { key: "remark", label: "備註", width: 20 }
+  ];
+};
+var tripColumns = (dir, flags, days) => {
+  const slotLabel = (v) => SLOTS[dir].find((s) => s.value === v)?.label ?? v;
+  const car = carColumns(dir === "in" ? flags : flags.filter((f) => f.key !== "keep_car"));
+  return [
+    {
+      key: "date",
+      label: "日期",
+      width: 12,
+      kind: "date",
+      choices: dateOptions(days),
+      text: dateLabel,
+      optional: true
+    },
+    ...dir === "in" ? [
+      {
+        key: "eta",
+        label: "預計到達時間",
+        width: 14,
+        kind: "choice",
+        choices: [...ETA_HOURS],
+        parse: parseEta,
+        optional: true
+      }
+    ] : [],
+    {
+      key: "slot",
+      label: dir === "in" ? "抵達後第一餐" : "離開前最後一餐",
+      width: 18,
+      kind: "choice",
+      choices: (dir === "in" ? SLOTS.in : [...SLOTS.out.slice(1), SLOTS.out[0]]).map((s) => s.value),
+      text: slotLabel,
+      formText: slotLabel,
+      aliases: dir === "in" ? ["乘客幾時到？", "乘客幾時到"] : ["乘客幾時離開？", "乘客幾時離開"],
+      parse: (t) => SLOTS[dir].find((s) => s.label === t)?.value,
+      optional: true
+    },
+    ...car,
+    { key: "assumed", label: "推定", width: 8, bool: true, optional: true, appOnly: true }
+  ];
+};
+function columnsOf(flags, days) {
+  const of = (sheet) => flags.filter((f) => f.sheet === sheet);
+  return {
+    participants: [
+      { key: "type", label: "組別", width: 12, optional: true },
+      {
+        key: "gender",
+        label: "性別",
+        width: 14,
+        kind: "choice",
+        choices: [...SEXES],
+        parse: canonicalGender
+      },
+      { key: "name", label: "姓名", width: 14 },
+      { key: "tutor", label: "導師", width: 12 },
+      { key: "region", label: "地區", width: 12, aliases: [OLD_REGION_LABEL] },
+      { key: "life", label: "生命體", width: 12, optional: true },
+      {
+        key: "qiudao",
+        label: QIUDAO_LABEL,
+        width: 12,
+        kind: "choice",
+        choices: [...QIUDAO],
+        optional: true
+      },
+      ...of("participants").map((f) => flagColumn(f)),
+      { key: "food", label: "食物備註（特別餐等）", width: 24 },
+      { key: "remark", label: "其他備註", width: 28 }
+    ],
+    arrivals: tripColumns("in", flags, days),
+    departures: tripColumns("out", flags, days)
+  };
+}
+var withoutQiudao = (cols, hidden) => hidden ? { ...cols, participants: cols.participants.filter((c) => c.key !== "qiudao") } : cols;
+var halfWidth = (text) => text.replace(/[０-９－＋]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 65248));
+var MAX_INTEGER = 999999999999999;
+function checkCell(c, text) {
+  const value = text.trim();
+  if (!value)
+    return { value };
+  if (c.kind === "int") {
+    const n = halfWidth(value).replace(/^\+/, "");
+    if (!/^-?\d+$/.test(n))
+      return { error: `「${c.label}」只能填整數，「${value}」不是整數。` };
+    const integer = Number(n);
+    if (Math.abs(integer) > MAX_INTEGER)
+      return { error: `「${c.label}」的整數最多可以有 15 位數。` };
+    return { value: String(integer) };
+  }
+  if (c.kind === "date") {
+    const date = parseDate(halfWidth(value), c.choices ?? []);
+    return date ? { value: date } : { error: `「${c.label}」看不懂「${value}」，請寫成「10月4日」的樣子。` };
+  }
+  const hinted = c.formText && c.choices?.find((v) => norm(v) === norm(value));
+  if (hinted)
+    return { value: hinted };
+  const parsed = c.parse?.(halfWidth(value));
+  if (parsed)
+    return { value: parsed };
+  if (c.kind === "choice" && !c.choices?.includes(value))
+    return {
+      error: `「${c.label}」只能填 ${c.choices?.map((v) => formValue(c, v)).join("、")} 其中之一，「${value}」不是選項。`
+    };
+  return { value };
+}
+function isYes(text) {
+  return /^(✓|✔|√|v|x|y|yes|true|1|是|有)$/i.test(text.trim());
+}
+function isNo(text) {
+  return /^(0|n|no|false|否|無)$/i.test(text.trim());
+}
+
+// src/form-cells.ts
+function parseTable(text) {
+  const rows = [[]];
+  let cell = "";
+  let quoted = false;
+  const t = text.replace(/\r\n?/g, `
+`).replace(/\n$/, "");
+  for (let i = 0;i < t.length; i++) {
+    const ch = t[i];
+    if (quoted) {
+      if (ch !== '"')
+        cell += ch;
+      else if (t[i + 1] === '"')
+        cell += t[++i];
+      else
+        quoted = false;
+    } else if (ch === '"' && !cell)
+      quoted = true;
+    else if (ch === "\t" || ch === `
+`) {
+      rows.at(-1).push(cell);
+      cell = "";
+      if (ch === `
+`)
+        rows.push([]);
+    } else
+      cell += ch;
+  }
+  rows.at(-1).push(cell);
+  return rows;
+}
+var quote = (s) => /[\t\n"]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+var tableText = (rows) => rows.map((r) => r.map(quote).join("\t")).join(`
+`);
+function readCell(c, text, types) {
+  const t = text.replace(/\s*\n\s*/g, " ").trim();
+  if (c.bool) {
+    if (isYes(t))
+      return { value: true };
+    return !t || isNo(t) ? { value: "" } : { error: `「${c.label}」只能打勾，「${t}」看不懂。` };
+  }
+  if (c.key === "type") {
+    const type = canonicalType(t, types, "");
+    const conflict = typeConflict(typeParts(type));
+    return conflict ? { error: conflict } : { value: type };
+  }
+  const checked = checkCell(c, t);
+  if ("value" in checked && checked.value && c.kind === "choice" && !c.choices?.includes(checked.value))
+    return { error: `「${c.label}」只能填 ${c.choices?.join("、")}，「${t}」不是選項。` };
+  return checked;
+}
+function setCell(row, key, value) {
+  if (value)
+    row[key] = value;
+  else
+    delete row[key];
+}
+function findHeader(table, cols) {
+  for (const [at, cells] of table.slice(0, 10).entries()) {
+    const found = cells.map((text) => {
+      const name = norm(text);
+      return name ? cols.find((c) => [c.label, ...c.aliases ?? []].some((l) => norm(l) === name)) : undefined;
+    });
+    if (new Set(found.filter(Boolean)).size >= 2)
+      return { at, found };
+  }
+  return null;
+}
+function pasteTable(rows, cols, table, at, types, blank) {
+  const header = findHeader(table, cols);
+  let body = header ? table.slice(header.at + 1) : table;
+  while (body.length && body.at(-1).every((t) => !t.trim()))
+    body = body.slice(0, -1);
+  const width = Math.max(0, ...body.map((r) => r.length));
+  const target = Array.from({ length: width }, (_, i) => header ? header.found[i] : cols[at.col + i]);
+  const errors = [];
+  body.forEach((cells, i) => {
+    const n = at.row + i;
+    while (rows.length <= n)
+      rows.push(blank());
+    const row = rows[n];
+    cells.forEach((text, j) => {
+      const c = target[j];
+      if (!c)
+        return;
+      const read = readCell(c, text, types);
+      if ("error" in read)
+        errors.push(`第 ${n + 1} 列：${read.error}`);
+      else if (read.value || c.key !== "type")
+        setCell(row, c.key, read.value);
+    });
+  });
+  return { rows: body.length, columns: target.filter(Boolean).length, errors };
+}
+
+// src/cell-grid.ts
+function cellGrid(o, start) {
+  let from = start?.from ?? null;
+  let to = start?.to ?? null;
+  let editing = false;
+  let dragging = false;
+  const { host, table } = o;
+  host.classList.add("cell-grid");
+  const editor = h("textarea", {
+    class: "grid-editor",
+    rows: 1,
+    tabindex: start ? "0" : "-1",
+    autocomplete: "off",
+    autocapitalize: "off",
+    spellcheck: "false"
+  });
+  editor.hidden = !start;
+  host.append(editor);
+  const area = () => from && to ? {
+    top: Math.min(from.row, to.row),
+    bottom: Math.max(from.row, to.row),
+    left: Math.min(from.col, to.col),
+    right: Math.max(from.col, to.col)
+  } : null;
+  const selectedText = () => {
+    const a = area();
+    if (!a)
+      return "";
+    const span = (x, y) => Array.from({ length: y - x + 1 }, (_, i) => x + i);
+    return tableText(span(a.top, a.bottom).map((row) => span(a.left, a.right).map((col) => o.text({ row, col }))));
+  };
+  function place() {
+    const active = from && o.td(from);
+    editor.hidden = !active;
+    if (!from || !active)
+      return;
+    const [cell, box] = [active.getBoundingClientRect(), host.getBoundingClientRect()];
+    const { font, textAlign } = getComputedStyle(active);
+    Object.assign(editor.style, {
+      left: `${cell.left - box.left - host.clientLeft + host.scrollLeft}px`,
+      top: `${cell.top - box.top - host.clientTop + host.scrollTop}px`,
+      width: `${cell.width}px`,
+      height: `${cell.height}px`,
+      font,
+      textAlign
+    });
+    editor.setAttribute("aria-label", o.label(from));
+    if (editing)
+      return;
+    editor.value = selectedText();
+    if (document.activeElement === editor)
+      editor.select();
+  }
+  function paint() {
+    o.paint(area(), from, !dragging);
+    place();
+  }
+  const focus = () => {
+    if (!from)
+      return;
+    const e = o.editor(from);
+    editor.inputMode = editing ? e.kind === "text" && e.int ? "numeric" : "text" : "none";
+    editor.focus({ preventScroll: true });
+    if (!editing)
+      editor.select();
+  };
+  const clamp = ({ row, col }) => {
+    const { rows, cols } = o.size();
+    return {
+      row: Math.max(Math.min(row, rows - 1), 0),
+      col: Math.max(Math.min(col, cols - 1), 0)
+    };
+  };
+  const select = (a, b = a, scroll = true) => {
+    from = clamp(a);
+    to = clamp(b);
+    paint();
+    if (scroll)
+      o.td(to)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
+  const release = () => {
+    from = to = null;
+    paint();
+  };
+  const setEditing = (on) => {
+    editing = on;
+    host.classList.toggle("editing", on);
+  };
+  const startEdit = () => {
+    if (!from)
+      return;
+    const e = o.editor(from);
+    if (e.kind === "none")
+      return o.refused(e.why);
+    if (e.kind === "tick")
+      return tick();
+    if (e.kind === "one")
+      return pickOne(from, e);
+    if (e.kind === "many")
+      return pickMany(from, e);
+    setEditing(true);
+    editor.value = o.text(from);
+    to = from;
+    paint();
+    focus();
+    editor.setSelectionRange(editor.value.length, editor.value.length);
+  };
+  const endEdit = (save) => {
+    if (!editing || !from)
+      return;
+    setEditing(false);
+    if (save && editor.value.trim() !== o.text(from))
+      o.write(from, editor.value);
+    paint();
+  };
+  function overCell(picker) {
+    const { left, top, width, height } = editor.style;
+    picker.classList.add("grid-picker");
+    Object.assign(picker.style, { left, top, width, height });
+    host.append(picker);
+    let gone = false;
+    return () => {
+      if (gone)
+        return false;
+      gone = true;
+      picker.remove();
+      return true;
+    };
+  }
+  function pickOne(at, e) {
+    const select = h("select", { "aria-label": o.label(at) }, ...e.options.map((v) => h("option", { value: v.value }, v.text)));
+    select.value = e.value;
+    const picker = dropdown(select);
+    const remove = overCell(picker);
+    const close = () => void (remove() && focus());
+    select.onchange = () => {
+      const text = select.selectedOptions[0]?.value ?? "";
+      close();
+      o.write(at, text);
+      paint();
+    };
+    const closeIfShut = () => picker.classList.contains("dd-open") || close();
+    picker.addEventListener("click", closeIfShut);
+    picker.addEventListener("keydown", (ev) => {
+      if (ev.key === "Tab")
+        ev.preventDefault();
+      if (["Escape", "Enter", " ", "Tab"].includes(ev.key))
+        queueMicrotask(closeIfShut);
+    }, true);
+    picker.addEventListener("focusout", (ev) => {
+      if (!(ev.relatedTarget instanceof Node && picker.contains(ev.relatedTarget)))
+        remove();
+    });
+    const button = picker.querySelector("button");
+    button?.focus({ preventScroll: true });
+    button?.click();
+  }
+  function pickMany(at, e) {
+    let text = null;
+    const picker = e.picker({
+      label: o.label(at),
+      onChange: (t) => text = t,
+      onClose: () => {
+        if (!remove())
+          return;
+        focus();
+        if (text !== null && text !== o.text(at)) {
+          o.write(at, text);
+          paint();
+        }
+      }
+    });
+    const remove = overCell(picker);
+    picker.addEventListener("keydown", (ev) => {
+      if (ev.key === "Tab")
+        ev.preventDefault();
+    });
+    picker.querySelector("button")?.click();
+  }
+  const tick = () => {
+    const a = area();
+    if (a)
+      o.tick(a);
+    paint();
+    focus();
+  };
+  const clear = () => {
+    const a = area();
+    if (a)
+      o.clear(a);
+    paint();
+    focus();
+  };
+  const paste = (text) => {
+    const a = area();
+    if (!a)
+      return;
+    const cells = parseTable(text);
+    const filled = cells.length === 1 && cells[0].length === 1 ? Array.from({ length: a.bottom - a.top + 1 }, () => Array.from({ length: a.right - a.left + 1 }, () => cells[0][0])) : cells;
+    const done = o.paste(a, filled);
+    if (done)
+      select({ row: done.top, col: done.left }, { row: done.bottom, col: done.right });
+    else
+      paint();
+    focus();
+  };
+  const move = (dRow, dCol, extend = false) => {
+    if (!from || !to)
+      return;
+    if (extend)
+      return select(from, { row: to.row + dRow, col: to.col + dCol });
+    select({ row: from.row + dRow, col: from.col + dCol });
+    focus();
+  };
+  const tab = (by) => {
+    if (!from)
+      return;
+    const { cols } = o.size();
+    const n = from.row * cols + from.col + by;
+    select({ row: Math.floor(n / cols), col: (n % cols + cols) % cols });
+    focus();
+  };
+  const ARROWS = {
+    ArrowUp: [-1, 0],
+    ArrowDown: [1, 0],
+    ArrowLeft: [0, -1],
+    ArrowRight: [0, 1]
+  };
+  editor.onkeydown = (e) => {
+    if (e.isComposing || !from)
+      return;
+    const { key } = e;
+    const command = e.ctrlKey || e.metaKey;
+    const { rows, cols, filled } = o.size();
+    const done = (f) => {
+      e.preventDefault();
+      f();
+    };
+    if (key === "Enter")
+      return done(() => (endEdit(true), move(e.shiftKey ? -1 : 1, 0)));
+    if (key === "Tab") {
+      const last = from.row === rows - 1 && from.col === cols - 1;
+      if (e.shiftKey ? !from.row && !from.col : last)
+        return endEdit(true);
+      return done(() => (endEdit(true), tab(e.shiftKey ? -1 : 1)));
+    }
+    if (editing) {
+      if (key === "Escape")
+        done(() => (endEdit(false), focus()));
+      return;
+    }
+    if (key === "Escape" && o.escapes)
+      return done(release);
+    if (command && key.toLowerCase() === "a")
+      return done(() => select({ row: 0, col: 0 }, { row: Math.max(filled - 1, 0), col: cols - 1 }, false));
+    const arrow = ARROWS[key];
+    if (arrow)
+      return done(() => move(...arrow, e.shiftKey));
+    if (key === "F2")
+      return done(startEdit);
+    if (key === "Delete" || key === "Backspace")
+      return done(clear);
+    if (key === " " && o.editor(from).kind === "tick")
+      return done(tick);
+  };
+  editor.oninput = () => {
+    if (editing || !from)
+      return;
+    const e = o.editor(from);
+    if (e.kind === "none") {
+      o.refused(e.why);
+      return paint();
+    }
+    setEditing(true);
+    to = from;
+    paint();
+    editor.inputMode = "text";
+  };
+  const copy = (e) => {
+    e.preventDefault();
+    e.clipboardData?.setData("text/plain", selectedText());
+  };
+  editor.oncopy = (e) => {
+    if (!editing)
+      copy(e);
+  };
+  editor.oncut = (e) => {
+    if (editing)
+      return;
+    copy(e);
+    clear();
+  };
+  editor.onpaste = (e) => {
+    const text = e.clipboardData?.getData("text/plain") ?? "";
+    if (editing && !/[\t\n]/.test(text))
+      return;
+    e.preventDefault();
+    endEdit(false);
+    if (text)
+      paste(text);
+  };
+  editor.onblur = () => {
+    endEdit(true);
+    host.classList.remove("focused");
+  };
+  editor.onfocus = () => host.classList.add("focused");
+  const placeOf = (target) => target instanceof Element && !target.closest("button, a, input, select") ? o.placeOf(target) : null;
+  const press = (at, extend) => {
+    endEdit(true);
+    const { cols, filled } = o.size();
+    const end = {
+      row: at.head === "col" ? Math.max(filled - 1, 0) : at.row,
+      col: at.head === "row" ? cols - 1 : at.col
+    };
+    select(extend && from ? from : at, end, false);
+    focus();
+  };
+  const endDrag = () => {
+    dragging = false;
+    document.removeEventListener("pointerup", endDrag);
+    paint();
+  };
+  table.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button)
+      return;
+    const at = placeOf(e.target);
+    if (!at)
+      return;
+    e.preventDefault();
+    dragging = !at.head;
+    if (dragging)
+      document.addEventListener("pointerup", endDrag);
+    press(at, e.shiftKey);
+  });
+  table.addEventListener("mousedown", (e) => {
+    if (placeOf(e.target))
+      e.preventDefault();
+  });
+  table.addEventListener("pointermove", (e) => {
+    if (!dragging || !from || !to)
+      return;
+    if (!(e.buttons & 1))
+      return endDrag();
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    const at = target && o.placeOf(target);
+    if (at && !at.head && (at.row !== to.row || at.col !== to.col))
+      select(from, at, false);
+  });
+  editor.addEventListener("pointermove", (e) => {
+    if (dragging && e.buttons & 1 && from)
+      select(from, from, false);
+  });
+  table.addEventListener("dblclick", (e) => {
+    const at = placeOf(e.target);
+    if (at && !at.head)
+      startEdit();
+  });
+  editor.ondblclick = () => {
+    if (!editing)
+      startEdit();
+  };
+  let tapped = false;
+  table.addEventListener("pointerup", (e) => tapped = e.pointerType !== "mouse");
+  table.addEventListener("click", (e) => {
+    if (!tapped)
+      return;
+    tapped = false;
+    const at = placeOf(e.target);
+    if (!at)
+      return;
+    const again = !at.head && host.classList.contains("focused") && at.row === from?.row && at.col === from.col;
+    if (again)
+      startEdit();
+    else
+      press(at, false);
+  });
+  new ResizeObserver(place).observe(table);
+  return {
+    paint,
+    focus,
+    select,
+    endEdit,
+    release,
+    selection: () => from && to ? { from, to } : null
+  };
+}
+
+// node_modules/fflate/esm/browser.js
+var u8 = Uint8Array;
+var u16 = Uint16Array;
+var i32 = Int32Array;
+var fleb = new u8([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 0, 0, 0]);
+var fdeb = new u8([0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 0, 0]);
+var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+var freb = function(eb, start) {
+  var b = new u16(31);
+  for (var i = 0;i < 31; ++i) {
+    b[i] = start += 1 << eb[i - 1];
+  }
+  var r = new i32(b[30]);
+  for (var i = 1;i < 30; ++i) {
+    for (var j = b[i];j < b[i + 1]; ++j) {
+      r[j] = j - b[i] << 5 | i;
+    }
+  }
+  return { b, r };
+};
+var _a = freb(fleb, 2);
+var fl = _a.b;
+var revfl = _a.r;
+fl[28] = 258, revfl[258] = 28;
+var _b = freb(fdeb, 0);
+var fd = _b.b;
+var revfd = _b.r;
+var rev = new u16(32768);
+for (i = 0;i < 32768; ++i) {
+  x = (i & 43690) >> 1 | (i & 21845) << 1;
+  x = (x & 52428) >> 2 | (x & 13107) << 2;
+  x = (x & 61680) >> 4 | (x & 3855) << 4;
+  rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
+}
+var x;
+var i;
+var hMap = function(cd, mb, r) {
+  var s = cd.length;
+  var i = 0;
+  var l = new u16(mb);
+  for (;i < s; ++i) {
+    if (cd[i])
+      ++l[cd[i] - 1];
+  }
+  var le = new u16(mb);
+  for (i = 1;i < mb; ++i) {
+    le[i] = le[i - 1] + l[i - 1] << 1;
+  }
+  var co;
+  if (r) {
+    co = new u16(1 << mb);
+    var rvb = 15 - mb;
+    for (i = 0;i < s; ++i) {
+      if (cd[i]) {
+        var sv = i << 4 | cd[i];
+        var r_1 = mb - cd[i];
+        var v = le[cd[i] - 1]++ << r_1;
+        for (var m = v | (1 << r_1) - 1;v <= m; ++v) {
+          co[rev[v] >> rvb] = sv;
+        }
+      }
+    }
+  } else {
+    co = new u16(s);
+    for (i = 0;i < s; ++i) {
+      if (cd[i]) {
+        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
+      }
+    }
+  }
+  return co;
+};
+var flt = new u8(288);
+for (i = 0;i < 144; ++i)
+  flt[i] = 8;
+var i;
+for (i = 144;i < 256; ++i)
+  flt[i] = 9;
+var i;
+for (i = 256;i < 280; ++i)
+  flt[i] = 7;
+var i;
+for (i = 280;i < 288; ++i)
+  flt[i] = 8;
+var i;
+var fdt = new u8(32);
+for (i = 0;i < 32; ++i)
+  fdt[i] = 5;
+var i;
+var flm = /* @__PURE__ */ hMap(flt, 9, 0);
+var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
+var fdm = /* @__PURE__ */ hMap(fdt, 5, 0);
+var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
+var max = function(a) {
+  var m = a[0];
+  for (var i = 1;i < a.length; ++i) {
+    if (a[i] > m)
+      m = a[i];
+  }
+  return m;
+};
+var bits = function(d, p, m) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
+};
+var bits16 = function(d, p) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+};
+var shft = function(p) {
+  return (p + 7) / 8 | 0;
+};
+var slc = function(v, s, e) {
+  if (s == null || s < 0)
+    s = 0;
+  if (e == null || e > v.length)
+    e = v.length;
+  return new u8(v.subarray(s, e));
+};
+var ec = [
+  "unexpected EOF",
+  "invalid block type",
+  "invalid length/literal",
+  "invalid distance",
+  "stream finished",
+  "no stream handler",
+  ,
+  "no callback",
+  "invalid UTF-8 data",
+  "invalid extra field",
+  "date not in range 1980-2099",
+  "filename too long",
+  "stream finishing",
+  "invalid zip data",
+  "comment too long"
+];
+var err = function(ind, msg, nt) {
+  var e = new Error(msg || ec[ind]);
+  e.code = ind;
+  if (Error.captureStackTrace)
+    Error.captureStackTrace(e, err);
+  if (!nt)
+    throw e;
+  return e;
+};
+var inflt = function(dat, st, buf, dict) {
+  var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
+  var noBuf = !buf, fst = st.i;
+  var resize = noBuf || fst != 2;
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, { l: lm, d: dm, m: lbt, n: dbt } = st;
+  if (!sl || final && !lm)
+    return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
+  if (noBuf)
+    buf = new u8(sl * 3);
+  var cbuf = function(l) {
+    var bl = buf.length;
+    if (l > bl) {
+      var nbuf = new u8(Math.max(bl * 2, l));
+      nbuf.set(buf);
+      buf = nbuf;
+    }
+  };
+  do {
+    if (!lm) {
+      final = bits(dat, pos, 1);
+      var type = bits(dat, pos + 1, 3);
+      pos += 3;
+      if (!type) {
+        var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
+        if (t > sl) {
+          if (fst)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + l);
+        buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
+        st.b = bt += l, st.p = pos = t * 8, st.f = final;
+        continue;
+      } else if (type == 1)
+        lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
+      else if (type == 2) {
+        var hLit = bits(dat, pos, 31) + 257, hcLen = bits(dat, pos + 10, 15) + 4;
+        var tl = hLit + bits(dat, pos + 5, 31) + 1;
+        pos += 14;
+        var ldt = new u8(tl);
+        var clt = new u8(19);
+        for (var i = 0;i < hcLen; ++i) {
+          clt[clim[i]] = bits(dat, pos + i * 3, 7);
+        }
+        pos += hcLen * 3;
+        var clb = max(clt), clbmsk = (1 << clb) - 1;
+        var clm = hMap(clt, clb, 1);
+        for (var i = 0;i < tl; ) {
+          var r = clm[bits(dat, pos, clbmsk)];
+          pos += r & 15;
+          var s = r >> 4;
+          if (s < 16) {
+            ldt[i++] = s;
+          } else {
+            var c = 0, n = 0;
+            if (s == 16)
+              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i - 1];
+            else if (s == 17)
+              n = 3 + bits(dat, pos, 7), pos += 3;
+            else if (s == 18)
+              n = 11 + bits(dat, pos, 127), pos += 7;
+            while (n--)
+              ldt[i++] = c;
+          }
+        }
+        var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
+        lbt = max(lt);
+        dbt = max(dt);
+        lm = hMap(lt, lbt, 1);
+        dm = hMap(dt, dbt, 1);
+      } else
+        err(1);
+      if (pos > tbts) {
+        if (fst)
+          err(0);
+        break;
+      }
+    }
+    if (resize)
+      cbuf(bt + 131072);
+    var lms = (1 << lbt) - 1, dms = (1 << dbt) - 1;
+    var lpos = pos;
+    for (;; lpos = pos) {
+      var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
+      pos += c & 15;
+      if (pos > tbts) {
+        if (fst)
+          err(0);
+        break;
+      }
+      if (!c)
+        err(2);
+      if (sym < 256)
+        buf[bt++] = sym;
+      else if (sym == 256) {
+        lpos = pos, lm = null;
+        break;
+      } else {
+        var add = sym - 254;
+        if (sym > 264) {
+          var i = sym - 257, b = fleb[i];
+          add = bits(dat, pos, (1 << b) - 1) + fl[i];
+          pos += b;
+        }
+        var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
+        if (!d)
+          err(3);
+        pos += d & 15;
+        var dt = fd[dsym];
+        if (dsym > 3) {
+          var b = fdeb[dsym];
+          dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
+        }
+        if (pos > tbts) {
+          if (fst)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + 131072);
+        var end = bt + add;
+        if (bt < dt) {
+          var shift = dl - dt, dend = Math.min(dt, end);
+          if (shift + bt < 0)
+            err(3);
+          for (;bt < dend; ++bt)
+            buf[bt] = dict[shift + bt];
+        }
+        for (;bt < end; ++bt)
+          buf[bt] = buf[bt - dt];
+      }
+    }
+    st.l = lm, st.p = lpos, st.b = bt, st.f = final;
+    if (lm)
+      final = 1, st.m = lbt, st.d = dm, st.n = dbt;
+  } while (!final && (resize || bt < buf.length));
+  return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
+};
+var wbits = function(d, p, v) {
+  v <<= p & 7;
+  var o = p / 8 | 0;
+  d[o] |= v;
+  d[o + 1] |= v >> 8;
+};
+var wbits16 = function(d, p, v) {
+  v <<= p & 7;
+  var o = p / 8 | 0;
+  d[o] |= v;
+  d[o + 1] |= v >> 8;
+  d[o + 2] |= v >> 16;
+};
+var hTree = function(d, mb) {
+  var t = [];
+  for (var i = 0;i < d.length; ++i) {
+    if (d[i])
+      t.push({ s: i, f: d[i] });
+  }
+  var s = t.length;
+  var t2 = t.slice();
+  if (s <= 1) {
+    var c = s && t[0].s;
+    var v = new u8(c + 1);
+    v[c] = 1;
+    return { t: v, l: 1 };
+  }
+  t.sort(function(a, b) {
+    return a.f - b.f;
+  });
+  t.push({ s: -1, f: 25001 });
+  var l = t[0], r = t[1], i0 = 0, i1 = 1, i2 = 2;
+  t[0] = { s: -1, f: l.f + r.f, l, r };
+  while (i1 != s - 1) {
+    l = t[t[i0].f < t[i2].f ? i0++ : i2++];
+    r = t[i0 != i1 && t[i0].f < t[i2].f ? i0++ : i2++];
+    t[i1++] = { s: -1, f: l.f + r.f, l, r };
+  }
+  var maxSym = t2[0].s;
+  for (var i = 1;i < s; ++i) {
+    if (t2[i].s > maxSym)
+      maxSym = t2[i].s;
+  }
+  var tr = new u16(maxSym + 1);
+  var mbt = ln(t[i1 - 1], tr, 0);
+  if (mbt > mb) {
+    var i = 0, dt = 0;
+    var lft = mbt - mb, cst = 1 << lft;
+    t2.sort(function(a, b) {
+      return tr[b.s] - tr[a.s] || a.f - b.f;
+    });
+    for (;i < s; ++i) {
+      var i2_1 = t2[i].s;
+      if (tr[i2_1] > mb) {
+        dt += cst - (1 << mbt - tr[i2_1]);
+        tr[i2_1] = mb;
+      } else
+        break;
+    }
+    dt >>= lft;
+    while (dt > 0) {
+      var i2_2 = t2[i].s;
+      if (tr[i2_2] < mb)
+        dt -= 1 << mb - tr[i2_2]++ - 1;
+      else
+        ++i;
+    }
+    for (;i >= 0 && dt; --i) {
+      var i2_3 = t2[i].s;
+      if (tr[i2_3] == mb) {
+        --tr[i2_3];
+        ++dt;
+      }
+    }
+    mbt = mb;
+  }
+  return { t: new u8(tr), l: mbt };
+};
+var ln = function(n, l, d) {
+  return n.s == -1 ? Math.max(ln(n.l, l, d + 1), ln(n.r, l, d + 1)) : l[n.s] = d;
+};
+var lc = function(c) {
+  var s = c.length;
+  while (s && !c[--s])
+    ;
+  var cl = new u16(++s);
+  var cli = 0, cln = c[0], cls = 1;
+  var w = function(v) {
+    cl[cli++] = v;
+  };
+  for (var i = 1;i <= s; ++i) {
+    if (c[i] == cln && i != s)
+      ++cls;
+    else {
+      if (!cln && cls > 2) {
+        for (;cls > 138; cls -= 138)
+          w(32754);
+        if (cls > 2) {
+          w(cls > 10 ? cls - 11 << 5 | 28690 : cls - 3 << 5 | 12305);
+          cls = 0;
+        }
+      } else if (cls > 3) {
+        w(cln), --cls;
+        for (;cls > 6; cls -= 6)
+          w(8304);
+        if (cls > 2)
+          w(cls - 3 << 5 | 8208), cls = 0;
+      }
+      while (cls--)
+        w(cln);
+      cls = 1;
+      cln = c[i];
+    }
+  }
+  return { c: cl.subarray(0, cli), n: s };
+};
+var clen = function(cf, cl) {
+  var l = 0;
+  for (var i = 0;i < cl.length; ++i)
+    l += cf[i] * cl[i];
+  return l;
+};
+var wfblk = function(out, pos, dat) {
+  var s = dat.length;
+  var o = shft(pos + 2);
+  out[o] = s;
+  out[o + 1] = s >> 8;
+  out[o + 2] = out[o] ^ 255;
+  out[o + 3] = out[o + 1] ^ 255;
+  for (var i = 0;i < s; ++i)
+    out[o + i + 4] = dat[i];
+  return (o + 4 + s) * 8;
+};
+var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
+  wbits(out, p++, final);
+  ++lf[256];
+  var _a = hTree(lf, 15), { t: dlt, l: mlb } = _a;
+  var _b = hTree(df, 15), { t: ddt, l: mdb } = _b;
+  var _c = lc(dlt), { c: lclt, n: nlc } = _c;
+  var _d = lc(ddt), { c: lcdt, n: ndc } = _d;
+  var lcfreq = new u16(19);
+  for (var i = 0;i < lclt.length; ++i)
+    ++lcfreq[lclt[i] & 31];
+  for (var i = 0;i < lcdt.length; ++i)
+    ++lcfreq[lcdt[i] & 31];
+  var _e = hTree(lcfreq, 7), { t: lct, l: mlcb } = _e;
+  var nlcc = 19;
+  for (;nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
+    ;
+  var flen = bl + 5 << 3;
+  var ftlen = clen(lf, flt) + clen(df, fdt) + eb;
+  var dtlen = clen(lf, dlt) + clen(df, ddt) + eb + 14 + 3 * nlcc + clen(lcfreq, lct) + 2 * lcfreq[16] + 3 * lcfreq[17] + 7 * lcfreq[18];
+  if (bs >= 0 && flen <= ftlen && flen <= dtlen)
+    return wfblk(out, p, dat.subarray(bs, bs + bl));
+  var lm, ll, dm, dl;
+  wbits(out, p, 1 + (dtlen < ftlen)), p += 2;
+  if (dtlen < ftlen) {
+    lm = hMap(dlt, mlb, 0), ll = dlt, dm = hMap(ddt, mdb, 0), dl = ddt;
+    var llm = hMap(lct, mlcb, 0);
+    wbits(out, p, nlc - 257);
+    wbits(out, p + 5, ndc - 1);
+    wbits(out, p + 10, nlcc - 4);
+    p += 14;
+    for (var i = 0;i < nlcc; ++i)
+      wbits(out, p + 3 * i, lct[clim[i]]);
+    p += 3 * nlcc;
+    var lcts = [lclt, lcdt];
+    for (var it = 0;it < 2; ++it) {
+      var clct = lcts[it];
+      for (var i = 0;i < clct.length; ++i) {
+        var len = clct[i] & 31;
+        wbits(out, p, llm[len]), p += lct[len];
+        if (len > 15)
+          wbits(out, p, clct[i] >> 5 & 127), p += clct[i] >> 12;
+      }
+    }
+  } else {
+    lm = flm, ll = flt, dm = fdm, dl = fdt;
+  }
+  for (var i = 0;i < li; ++i) {
+    var sym = syms[i];
+    if (sym > 255) {
+      var len = sym >> 18 & 31;
+      wbits16(out, p, lm[len + 257]), p += ll[len + 257];
+      if (len > 7)
+        wbits(out, p, sym >> 23 & 31), p += fleb[len];
+      var dst = sym & 31;
+      wbits16(out, p, dm[dst]), p += dl[dst];
+      if (dst > 3)
+        wbits16(out, p, sym >> 5 & 8191), p += fdeb[dst];
+    } else {
+      wbits16(out, p, lm[sym]), p += ll[sym];
+    }
+  }
+  wbits16(out, p, lm[256]);
+  return p + ll[256];
+};
+var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
+var et = /* @__PURE__ */ new u8(0);
+var dflt = function(dat, lvl, plvl, pre, post, st) {
+  var s = st.z == null ? dat.length : st.z;
+  var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7000)) + post);
+  var w = o.subarray(pre, o.length - post);
+  var lst = st.l;
+  var pos = (st.r || 0) & 7, wi = st.w || 0;
+  if (lvl) {
+    if (pos)
+      w[0] = st.r >> 3;
+    var opt = deo[lvl - 1];
+    var n = opt >> 13, c = opt & 8191;
+    var msk_1 = (1 << plvl) - 1;
+    var prev = st.p || new u16(32768), head = st.h || new u16(msk_1 + 1);
+    var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
+    var hsh = function(i) {
+      return (dat[i] ^ dat[i + 1] << bs1_1 ^ dat[i + 2] << bs2_1) & msk_1;
+    };
+    var syms = new i32(25000);
+    var lf = new u16(288), df = new u16(32);
+    var lc_1 = 0, eb = 0, i = st.i || 0, li = 0, bs = wi;
+    for (;i + 2 < s; ++i) {
+      var hv = hsh(i);
+      var imod = i & 32767, pimod = head[hv];
+      prev[imod] = pimod;
+      head[hv] = imod;
+      if (wi <= i) {
+        var rem = s - i;
+        if ((lc_1 > 7000 || li > 24576) && (rem > 423 || !lst)) {
+          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i - bs, pos);
+          li = lc_1 = eb = 0, bs = i;
+          for (var j = 0;j < 286; ++j)
+            lf[j] = 0;
+          for (var j = 0;j < 30; ++j)
+            df[j] = 0;
+        }
+        var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
+        if (rem > 2 && hv == hsh(i - dif)) {
+          var maxn = Math.min(n, rem) - 1;
+          var maxd = Math.min(32767, i);
+          var ml = Math.min(258, rem);
+          while (dif <= maxd && --ch_1 && imod != pimod) {
+            if (dat[i + l] == dat[i + l - dif]) {
+              var nl = 0;
+              for (;nl < ml && dat[i + nl] == dat[i + nl - dif]; ++nl)
+                ;
+              if (nl > l) {
+                l = nl, d = dif;
+                if (nl > maxn)
+                  break;
+                var mmd = Math.min(dif, nl - 2);
+                var md = 0;
+                for (var j = 0;j < mmd; ++j) {
+                  var ti = i - dif + j & 32767;
+                  var pti = prev[ti];
+                  var cd = ti - pti & 32767;
+                  if (cd > md)
+                    md = cd, pimod = ti;
+                }
+              }
+            }
+            imod = pimod, pimod = prev[imod];
+            dif += imod - pimod & 32767;
+          }
+        }
+        if (d) {
+          syms[li++] = 268435456 | revfl[l] << 18 | revfd[d];
+          var lin = revfl[l] & 31, din = revfd[d] & 31;
+          eb += fleb[lin] + fdeb[din];
+          ++lf[257 + lin];
+          ++df[din];
+          wi = i + l;
+          ++lc_1;
+        } else {
+          syms[li++] = dat[i];
+          ++lf[dat[i]];
+        }
+      }
+    }
+    for (i = Math.max(i, wi);i < s; ++i) {
+      syms[li++] = dat[i];
+      ++lf[dat[i]];
+    }
+    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i - bs, pos);
+    if (!lst) {
+      st.r = pos & 7 | w[pos / 8 | 0] << 3;
+      pos -= 7;
+      st.h = head, st.p = prev, st.i = i;
+    }
+  } else {
+    var z = Math.max(s, wi + lst);
+    for (var i = wi;i < z; i += 65535) {
+      var e = i + 65535;
+      if (e >= s) {
+        w[pos / 8 | 0] = lst;
+        e = s;
+      }
+      pos = wfblk(w, pos + 1, dat.subarray(i, e));
+    }
+    st.i = s;
+  }
+  return slc(o, 0, pre + shft(pos) + post);
+};
+var dopt = function(dat, opt, pre, post, st) {
+  if (!st) {
+    st = { l: 1 };
+    if (opt.dictionary) {
+      var dict = opt.dictionary.subarray(-32768);
+      var newDat = new u8(dict.length + dat.length);
+      newDat.set(dict);
+      newDat.set(dat, dict.length);
+      dat = newDat;
+      st.w = dict.length;
+    }
+  }
+  return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post, st);
+};
+function deflateSync(data, opts) {
+  return dopt(data, opts || {}, 0, 0);
+}
+function inflateSync(data, opts) {
+  return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
+}
+var te = typeof TextEncoder != "undefined" && /* @__PURE__ */ new TextEncoder;
+var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder;
+var tds = 0;
+try {
+  td.decode(et, { stream: true });
+  tds = 1;
+} catch (e) {}
+var dutf8 = function(d) {
+  for (var r = "", i = 0;; ) {
+    var c = d[i++];
+    var eb = (c > 127) + (c > 223) + (c > 239);
+    if (i + eb > d.length)
+      return { s: r, r: slc(d, i - 1) };
+    if (!eb)
+      r += String.fromCharCode(c);
+    else if (eb == 3) {
+      c = ((c & 15) << 18 | (d[i++] & 63) << 12 | (d[i++] & 63) << 6 | d[i++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
+    } else if (eb & 1)
+      r += String.fromCharCode((c & 31) << 6 | d[i++] & 63);
+    else
+      r += String.fromCharCode((c & 15) << 12 | (d[i++] & 63) << 6 | d[i++] & 63);
+  }
+};
+function strToU8(str, latin1) {
+  if (latin1) {
+    var ar_1 = new u8(str.length);
+    for (var i = 0;i < str.length; ++i)
+      ar_1[i] = str.charCodeAt(i);
+    return ar_1;
+  }
+  if (te)
+    return te.encode(str);
+  var l = str.length;
+  var ar = new u8(str.length + (str.length >> 1));
+  var ai = 0;
+  var w = function(v) {
+    ar[ai++] = v;
+  };
+  for (var i = 0;i < l; ++i) {
+    if (ai + 5 > ar.length) {
+      var n = new u8(ai + 8 + (l - i << 1));
+      n.set(ar);
+      ar = n;
+    }
+    var c = str.charCodeAt(i);
+    if (c < 128 || latin1)
+      w(c);
+    else if (c < 2048)
+      w(192 | c >> 6), w(128 | c & 63);
+    else if (c > 55295 && c < 57344)
+      c = 65536 + ((c & 1023) << 10) | str.charCodeAt(++i) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
+    else
+      w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
+  }
+  return slc(ar, 0, ai);
+}
+function strFromU8(dat, latin1) {
+  if (latin1) {
+    var r = "";
+    for (var i = 0;i < dat.length; i += 16384)
+      r += String.fromCharCode.apply(null, dat.subarray(i, i + 16384));
+    return r;
+  } else if (td) {
+    return td.decode(dat);
+  } else {
+    var _a = dutf8(dat), { s, r } = _a;
+    if (r.length)
+      err(8);
+    return s;
+  }
+}
+
+// src/form-link.ts
+var FORMAT = 1;
+var MARK = "#f=";
+var MAX_CODE = 60000;
+var LISTS = ["participants", "arrivals", "departures"];
+var CONTACT_FIELDS = [
+  { key: "name", label: "聯絡人姓名" },
+  { key: "phone", label: "聯絡人電話" },
+  { key: "tutor", label: "聯絡人導師" },
+  { key: "life", label: "聯絡人生命體" }
+];
+var FIXED = {
+  participants: ["type", "gender", "name", "tutor", "region", "life", "qiudao", "food", "remark"],
+  transport: ["date", "eta", "slot", "driver", "plate", "phone", "passengers", "remark"]
+};
+var STARTING = ["handout", "makeup", "overnight", "keep_car"];
+var DICTIONARY = strToU8("鳳嬌桂花瓊瑤寶珠月娥素貞娟瑞興福祥添財進水金龍德順永安康平冠廷柏睿品妍宇軒思穎佳蓉哲瑋信宏振東欣妤筱雯怡君玉蘭靜宜詩涵佩珊麗華慧敏雅婷嘉秀英惠珍淑芬美玲文彬榮輝承恩子謙偉倫宗翰家豪建俊傑志明大國強" + "蘇葉謝羅何郭許鄭蔡曾周吳楊劉張王李黃林陳" + "姓名年齡職業衣服尺寸分組房間床位電話馬來西亞國雪蘭莪吉隆坡市加影八打靈檳城怡保新山馬六甲佛堂學習人才教育班會青少年成長營（一）（二）（三）" + "素食蛋奶素不吃牛第一次參加12 AM早餐前到午餐前到晚餐前到晚餐後到早餐前離開早餐後離開午餐後離開晚餐後離開" + '已求\t未求\t乾\t坤\t乾\t坤\t服務\t輔導員\t班員\t班員\t班員\t2026-2027-"],["班員","服務"],0,["","601"],[0,1,2,3],0,0,0,0,');
+var sheetOf = (l) => l === "participants" ? "participants" : "transport";
+var packedKeys = (cls, l) => [
+  ...FIXED[sheetOf(l)],
+  ...cls.flags.filter((f) => f.sheet === sheetOf(l)).map((f) => f.key)
+];
+var packFlag = (f) => {
+  const n = STARTING.findIndex((k) => k === f.key);
+  const usual = DEFAULT_FLAGS.find((d) => d.key === f.key);
+  return n >= 0 && usual?.label === f.label && usual.kind === f.kind ? n : [f.key, f.sheet === "transport" ? 1 : 0, f.label, COLUMN_KINDS.indexOf(f.kind), f.choices];
+};
+function packRows(rows, keys) {
+  const cell = (v) => v === true ? "1" : typeof v === "string" ? v.replace(/[\t\n]+/g, " ") : "";
+  const columns = keys.map((k) => rows.map((r) => cell(r[k])).join("\t").replace(/\t+$/, ""));
+  while (columns.at(-1) === "")
+    columns.pop();
+  return [rows.length, ...columns.map((c) => c || 0)];
+}
+var pack = ({ cls, answers }) => [
+  FORMAT,
+  cls.id,
+  cls.name,
+  cls.place,
+  cls.days,
+  cls.types,
+  cls.noQiudao ? 1 : 0,
+  [cls.collector.name, cls.collector.phone],
+  cls.flags.map(packFlag),
+  ...answers ? [
+    answers.at,
+    CONTACT_FIELDS.map((f) => answers.contact[f.key]),
+    ...LISTS.map((l) => packRows(answers[l], packedKeys(cls, l)))
+  ] : []
+];
+var text = (v) => typeof v === "string" ? v : "";
+var list = (v) => Array.isArray(v) ? v : [];
+var texts = (v) => list(v).filter((x) => typeof x === "string");
+function unpackFlag(v) {
+  if (typeof v === "number") {
+    const usual = DEFAULT_FLAGS.find((d) => d.key === STARTING[v]);
+    if (!usual)
+      return [];
+    const { key, sheet, label, kind, choices } = usual;
+    return [{ key, sheet, label, kind, choices }];
+  }
+  const [key, sheet, label, kind, choices] = list(v);
+  if (!text(key) || !text(label))
+    return [];
+  return [
+    {
+      key: text(key),
+      sheet: sheet === 1 ? "transport" : "participants",
+      label: text(label),
+      kind: typeof kind === "number" && COLUMN_KINDS[kind] || "text",
+      choices: texts(choices)
+    }
+  ];
+}
+var MAX_ROWS = 2000;
+function unpackRows(v, cls, l) {
+  const [count, ...columns] = list(v);
+  const n = typeof count === "number" ? Math.min(Math.max(0, Math.floor(count)), MAX_ROWS) : 0;
+  const rows = Array.from({ length: n }, () => ({}));
+  const ticks = new Set(cls.flags.filter((f) => f.kind === "bool").map((f) => f.key));
+  packedKeys(cls, l).forEach((key, i) => text(columns[i]).split("\t").slice(0, n).forEach((cell, at) => {
+    if (cell)
+      rows[at][key] = ticks.has(key) ? true : cell;
+  }));
+  return rows;
+}
+function unpack(v) {
+  const [, id, name, place, days, types, noQiudao, collector, flags, ...rest] = v;
+  const cls = {
+    id: text(id),
+    name: text(name),
+    place: text(place),
+    days: texts(days),
+    types: texts(types),
+    noQiudao: noQiudao === 1,
+    collector: {
+      name: text(list(collector)[0]),
+      phone: text(list(collector)[1]).replace(/\D/g, "")
+    },
+    flags: list(flags).flatMap(unpackFlag)
+  };
+  if (!rest.length)
+    return { cls };
+  const [at, contact, participants, arrivals, departures] = rest;
+  const [who, phone, tutor, life] = list(contact).map((x) => text(x).trim());
+  return {
+    cls,
+    answers: {
+      at: typeof at === "number" ? at : 0,
+      contact: { name: who ?? "", phone: phone ?? "", tutor: tutor ?? "", life: life ?? "" },
+      participants: unpackRows(participants, cls, "participants"),
+      arrivals: unpackRows(arrivals, cls, "arrivals"),
+      departures: unpackRows(departures, cls, "departures")
+    }
+  };
+}
+var toBase64Url = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join("")).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+var fromBase64Url = (code) => Uint8Array.from(atob(code.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+var packText = (t) => toBase64Url(deflateSync(strToU8(t), { level: 9, dictionary: DICTIONARY }));
+var encodeForm = (data) => packText(JSON.stringify(pack(data)));
+function decodeForm(code) {
+  const broken = new Error("連結不完整，請重新複製整個連結。");
+  if (code.length > MAX_CODE)
+    throw broken;
+  let data;
+  try {
+    data = JSON.parse(strFromU8(inflateSync(fromBase64Url(code), { dictionary: DICTIONARY })));
+  } catch {
+    throw broken;
+  }
+  if (!Array.isArray(data) || typeof data[0] !== "number")
+    throw broken;
+  if (data[0] > FORMAT)
+    throw new Error("這個連結是較新的版本做的，請更新後再打開。");
+  return unpack(data);
+}
+var formLink = (page, data) => `${page.replace(/#.*$/, "")}${MARK}${encodeForm(data)}`;
+var codesIn = (t) => [
+  ...new Set([...t.matchAll(/#f=([\w-]+)/g)].map((m) => m[1]))
+];
+function formColumns(cls) {
+  const cols = withoutQiudao(columnsOf(cls.flags.map((f) => ({ ...f, removed: false, aliases: [], ...NO_OPTIONS })), cls.days), cls.noQiudao);
+  const shown = (c) => c.filter((x) => !x.appOnly);
+  return {
+    participants: cols.participants,
+    arrivals: shown(cols.arrivals),
+    departures: shown(cols.departures)
+  };
+}
+function fitRow(row, cols) {
+  const out = {};
+  for (const c of cols) {
+    const v = Object.hasOwn(row, c.key) ? row[c.key] : undefined;
+    if (!v)
+      continue;
+    if (c.bool) {
+      if (v === true)
+        out[c.key] = true;
+      continue;
+    }
+    if (typeof v !== "string")
+      continue;
+    const checked = checkCell(c, v);
+    if ("error" in checked || !checked.value)
+      continue;
+    if (c.kind === "choice" && !c.choices?.includes(checked.value))
+      continue;
+    out[c.key] = checked.value;
+  }
+  return out;
+}
+var isBlankRow = (row) => !Object.entries(row).some(([k, v]) => k !== "type" && (v === true || String(v).trim()));
+
+// src/search-field.ts
+function searchField(input) {
+  const clear = h("button", {
+    type: "button",
+    class: "search-clear",
+    "aria-label": "清除搜尋",
+    onMousedown: (ev) => ev.preventDefault(),
+    onClick: () => {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    }
+  }, icon("close"));
+  return h("span", { class: "search-field" }, input, clear);
+}
+
+// src/multiselect.ts
+function multiselect(opts) {
+  const key = opts.key ?? ((v) => v);
+  let value = [...opts.value];
+  const has = (v) => value.some((x) => key(x) === key(v));
+  const text = h("span", { class: "dd-label" });
+  const button = h("button", {
+    type: "button",
+    class: "dd-button",
+    "aria-haspopup": "listbox",
+    "aria-expanded": "false",
+    "aria-label": opts.label
+  }, ...opts.face ? [] : [text, h("span", { class: "dd-caret", "aria-hidden": "true" }, "▾")]);
+  const filter = h("input", {
+    type: "search",
+    class: "ms-filter",
+    placeholder: opts.placeholder,
+    "aria-label": `${opts.label} 搜尋`
+  });
+  const options = h("div", {
+    class: "ms-options",
+    role: "listbox",
+    "aria-multiselectable": "true",
+    "aria-label": `${opts.label} 選項`
+  });
+  const list = h("div", { class: "dd-list ms-list" }, searchField(filter), options);
+  const wrap = h("div", { class: "dd ms" }, button);
+  const paint = () => {
+    if (opts.face) {
+      button.replaceChildren(opts.face([...value]));
+      return;
+    }
+    text.textContent = value.join(opts.separator) || "（未選）";
+    text.classList.toggle("dd-placeholder", !value.length);
+  };
+  paint();
+  let shown = [];
+  let items = [];
+  let active = -1;
+  const mark = (i, scroll = true) => {
+    active = i;
+    items.forEach(({ el }, j) => el.classList.toggle("dd-active", j === i));
+    if (scroll)
+      items[i]?.el.scrollIntoView({ block: "nearest" });
+  };
+  const toggle = (i) => {
+    const item = items[i];
+    if (!item)
+      return;
+    value = has(item.value) ? value.filter((x) => key(x) !== key(item.value)) : [...value, item.value];
+    for (const x of items)
+      x.el.setAttribute("aria-selected", String(has(x.value)));
+    paint();
+    opts.onChange([...value]);
+    if (isOpen() && button.isConnected)
+      place();
+  };
+  const draw = () => {
+    items = [];
+    const rows = shown.flatMap(({ title, options }) => {
+      const found = options.filter((v) => opts.matches(v, filter.value));
+      if (!found.length)
+        return [];
+      return [
+        h("div", { class: "ms-title", role: "presentation" }, title),
+        ...found.map((v) => {
+          const i = items.length;
+          const el = h("div", {
+            role: "option",
+            class: "dd-item ms-item",
+            "aria-selected": String(has(v)),
+            onClick: () => toggle(i),
+            onMousemove: () => mark(i, false)
+          }, h("span", { class: "ms-tick", "aria-hidden": "true" }), opts.text?.(v) ?? v);
+          items.push({ el, value: v });
+          return el;
+        })
+      ];
+    });
+    options.replaceChildren(...rows.length ? rows : [h("div", { class: "ms-title" }, opts.nothing ?? "沒有符合的姓名")]);
+    mark(items.length ? 0 : -1);
+    options.scrollTop = 0;
+  };
+  const isOpen = () => wrap.classList.contains("dd-open");
+  const close = () => {
+    if (!isOpen())
+      return;
+    wrap.classList.remove("dd-open");
+    button.setAttribute("aria-expanded", "false");
+    list.remove();
+    document.removeEventListener("pointerdown", outside, true);
+    window.removeEventListener("resize", close);
+    document.removeEventListener("scroll", onScroll, true);
+    opts.onClose?.();
+  };
+  const outside = (ev) => {
+    if (!(ev.target instanceof Node && wrap.contains(ev.target)))
+      close();
+  };
+  const onScroll = (ev) => {
+    if (ev.target instanceof Node && list.contains(ev.target))
+      return;
+    if (inWindow(button))
+      place();
+    else
+      close();
+  };
+  let minWidth = 0;
+  const place = () => {
+    placeList(list, button);
+    list.style.minWidth = `${minWidth = Math.max(minWidth, list.offsetWidth)}px`;
+  };
+  const open = () => {
+    const groups = opts.groups();
+    const known = new Set(groups.flatMap((g) => g.options.map(key)));
+    shown = [
+      { title: opts.otherTitle, options: value.filter((v) => !known.has(key(v))) },
+      ...groups
+    ];
+    filter.value = "";
+    draw();
+    wrap.append(list);
+    wrap.classList.add("dd-open");
+    button.setAttribute("aria-expanded", "true");
+    minWidth = 0;
+    place();
+    filter.focus({ preventScroll: true });
+    document.addEventListener("pointerdown", outside, true);
+    window.addEventListener("resize", close);
+    document.addEventListener("scroll", onScroll, true);
+  };
+  button.onclick = () => isOpen() ? close() : open();
+  button.onkeydown = (ev) => {
+    if (ev.key !== "ArrowDown" || isOpen())
+      return;
+    ev.preventDefault();
+    open();
+  };
+  options.onpointerdown = (ev) => ev.preventDefault();
+  options.onmousedown = (ev) => ev.preventDefault();
+  filter.oninput = draw;
+  filter.onkeydown = (ev) => {
+    if (ev.isComposing)
+      return;
+    const n = items.length;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      close();
+      button.focus();
+    } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      if (n)
+        mark((active + (ev.key === "ArrowDown" ? 1 : n - 1)) % n);
+    } else if (ev.key === "Enter") {
+      ev.preventDefault();
+      toggle(active);
+      filter.select();
+    } else if (ev.key === "Tab") {
+      close();
+      button.focus();
+    }
+  };
+  wrap.addEventListener("focusout", (ev) => {
+    if (ev.relatedTarget instanceof Node && !wrap.contains(ev.relatedTarget))
+      close();
+  });
+  return wrap;
+}
 
 // src/form-ui.ts
 var iconButtonText = (name, text, onClick, props = {}) => h("button", { type: "button", onClick, ...props }, icon(name), text);
@@ -27665,7 +27675,7 @@ function riderGaps(groups, all = groups) {
         continue;
       const names = [
         ...new Set(g.participants.map((p) => cleanName(p.name)).filter((n) => n && !riding.has(n)))
-      ];
+      ].sort(byPinyin);
       if (names.length)
         gaps.push({ groupId: g.id, group: g.name, direction, names });
     }
@@ -27701,7 +27711,7 @@ ${name}`;
     for (const t of g.departures)
       scan(g, "out", t);
   }
-  return [...found.values()];
+  return [...found.values()].sort(byName((u) => u.name));
 }
 
 // src/form-gaps.ts
@@ -28044,7 +28054,7 @@ function show(cls, answers) {
       row.region = before.region;
     return row;
   };
-  const names = () => answers.participants.map((p) => String(p.name ?? "").trim()).filter(Boolean);
+  const names = () => answers.participants.map((p) => String(p.name ?? "").trim()).filter(Boolean).sort(byPinyin);
   let controls = 0;
   function control(c, row, update, before) {
     const typed = `field ${++controls}`;
