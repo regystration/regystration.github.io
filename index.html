@@ -88,6 +88,30 @@
         outline: 2px solid var(--accent);
         outline-offset: -1px;
       }
+      /* the one tick box of the app: large, in its green, with a ring under the pointer (asked for by the user) */
+      input[type="checkbox"] {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        margin: 0 4px 0 0;
+        padding: 0;
+        vertical-align: middle;
+        cursor: pointer;
+        accent-color: var(--accent);
+        border-radius: 3px;
+        outline-offset: 1px;
+      }
+      input[type="checkbox"]:disabled {
+        cursor: default;
+      }
+      input[type="checkbox"]:focus {
+        outline: none;
+      }
+      :is(label:hover, .arrive-cell:hover) input[type="checkbox"]:not(:disabled),
+      input[type="checkbox"]:is(:hover, :focus-visible):not(:disabled) {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
       /* styled dropdown (src/dropdown.ts) */
       .dd {
         position: relative;
@@ -669,6 +693,12 @@
         min-height: 36px;
         margin: 10px 0;
         accent-color: var(--accent);
+      }
+      :is(label:hover, td:hover) input[type="checkbox"]:not(:disabled),
+      input[type="checkbox"]:is(:hover, :focus-visible):not(:disabled) {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-radius: 3px;
       }
       input.bad {
         border-color: var(--err);
