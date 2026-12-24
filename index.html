@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-maG0IN1e3Pmr66xMqvPYKG3WIqP2mhZ4tYJsyOm4bkM='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-Ol4MWpRYZKpB/QpVR7K6u9tuKStApAFUH9SEUpgRAdU='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -778,6 +778,52 @@
         text-align: left;
         text-decoration: underline;
         padding: 6px 0;
+      }
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 20px;
+      }
+      .gap-badge {
+        position: relative;
+      }
+      .gap-badge[hidden] {
+        display: none;
+      }
+      .gap-count {
+        padding: 2px 14px;
+        font-size: 26px;
+        color: var(--warn);
+        background: var(--chg-bg);
+        border: 1px solid var(--warn);
+        border-radius: 999px;
+      }
+      .gap-badge > .gap-count:is(:hover, [aria-expanded="true"]):not(:disabled) {
+        color: #fff;
+        background: var(--warn);
+      }
+      .gap-tip {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 20;
+        width: max-content;
+        max-width: min(680px, calc(100vw - 32px));
+        margin: 0;
+        /* seen through, so that the pointer can go from the badge onto it */
+        padding-top: 8px;
+        background: none;
+      }
+      .gap-tip ul {
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 10px 20px 10px 40px;
+        color: var(--fg);
+        background: var(--chg-bg);
+        border: 1px solid var(--warn);
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
       }
       .field.lacking > .label {
         color: var(--warn);
@@ -28207,6 +28253,68 @@ class FormHistory {
   }
 }
 
+// src/gap-badge.ts
+var gapItems = (gaps, goTo) => h("ul", {}, ...groupGaps(gaps).map(([what, same]) => h("li", {}, h("span", { class: "gap-what" }, `${what}：`), ...same.flatMap((g, i) => [
+  ...i ? ["、"] : [],
+  h("button", { type: "button", class: "link", "aria-label": g.text, onClick: () => goTo(g) }, whoOf(g.text))
+]))));
+function gapBadge(goTo) {
+  let gaps = [];
+  const label = h("span", {});
+  const button = h("button", { type: "button", class: "gap-count", "aria-expanded": "false" }, icon("warning"), label);
+  const tip = h("div", { class: "gap-tip gap-list", role: "group" });
+  const el = h("div", { class: "gap-badge", hidden: true }, button);
+  const outside = (ev) => {
+    if (!(ev.target instanceof Node && el.contains(ev.target)))
+      hide();
+  };
+  const show = () => {
+    if (tip.isConnected)
+      return;
+    tip.replaceChildren(gapItems(gaps, (g) => {
+      hide();
+      goTo(g);
+    }));
+    el.append(tip);
+    button.setAttribute("aria-expanded", "true");
+    const over = tip.getBoundingClientRect().right - document.documentElement.clientWidth + 8;
+    tip.style.left = over > 0 ? `${-over}px` : "";
+    document.addEventListener("pointerdown", outside, true);
+  };
+  const hide = () => {
+    if (!tip.isConnected)
+      return;
+    button.setAttribute("aria-expanded", "false");
+    document.removeEventListener("pointerdown", outside, true);
+    tip.remove();
+    tip.style.left = "";
+  };
+  button.onclick = show;
+  el.addEventListener("pointerenter", (ev) => ev.pointerType === "mouse" && show());
+  el.addEventListener("pointerleave", (ev) => ev.pointerType === "mouse" && hide());
+  button.addEventListener("focus", () => button.matches(":focus-visible") && show());
+  el.addEventListener("focusout", (ev) => {
+    if (ev.relatedTarget instanceof Node && !el.contains(ev.relatedTarget))
+      hide();
+  });
+  el.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || !tip.isConnected)
+      return;
+    ev.stopPropagation();
+    button.focus();
+    hide();
+  });
+  return {
+    el,
+    set: (now) => {
+      gaps = now;
+      hide();
+      el.hidden = !gaps.length;
+      label.textContent = `缺 ${gaps.length} 項`;
+    }
+  };
+}
+
 // src/form-url.ts
 var REPO = "regystration/regystration.github.io";
 var isLocal = () => location.protocol === "http:" && location.hostname === "localhost";
@@ -28499,15 +28607,7 @@ function show(cls, answers) {
     });
     const was = guide.querySelector("details")?.open;
     guide.replaceChildren(...gaps.length ? [
-      h("details", { class: "card gap-list", open: was ?? gaps.length <= 5 }, h("summary", {}, `還有 ${gaps.length} 項沒填`), h("ul", {}, ...groupGaps(gaps).map(([what, same]) => h("li", {}, h("span", { class: "gap-what" }, `${what}：`), ...same.flatMap((g, i) => [
-        ...i ? ["、"] : [],
-        h("button", {
-          type: "button",
-          class: "link",
-          "aria-label": g.text,
-          onClick: () => goTo(g)
-        }, whoOf(g.text))
-      ])))))
+      h("details", { class: "card gap-list", open: was ?? gaps.length <= 5 }, h("summary", {}, `還有 ${gaps.length} 項沒填`), gapItems(gaps, goTo))
     ] : []);
     later.textContent = gaps.length ? `還有 ${gaps.length} 項沒填，可以先傳。` : "";
     for (const list of LISTS)
@@ -28517,20 +28617,20 @@ function show(cls, answers) {
     const { title, add, icon: name } = SECTIONS[list];
     let grid = null;
     const count = h("span", { class: "muted" });
-    const lacking = h("span", { class: "gap-note small" });
+    const lacking = gapBadge(goTo);
     const body = h("div", {});
     const status = h("p", { class: "small notes", role: "status" });
     const say = (text) => status.replaceChildren(text);
-    const el = h("section", { "aria-label": title }, h("h2", {}, icon(name), title, count, lacking), body, status);
+    const el = h("section", { "aria-label": title }, h("div", { class: "section-head" }, h("h2", {}, icon(name), title, count), lacking.el), body, status);
     const tools = h("div", { class: "row tight" });
     el.append(tools);
     const mark = () => {
       const here = gaps.filter((g) => g.list === list);
       const n = filledRows(list).length;
       count.textContent = n ? ` ${n}` : "";
+      lacking.set(here);
       if (list === "departures" && back)
         return markBack(here);
-      lacking.textContent = here.length ? `　缺 ${here.length} 項` : "";
       body.querySelectorAll("details.card").forEach((card, index) => {
         const keys = here.flatMap((g) => g.cell?.index === index ? [g.cell.key] : []);
         card.querySelectorAll(".fields > .field").forEach((field) => {
