@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-+9VEspaJhu/ep2aH2SwLZxCEluepST9LUasBz0NkTlA='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-he8h/sul03uGQhWNAUg5lLXbGkvZVdk2JXQJdE+Blf0='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -25503,6 +25503,9 @@ function dropdown(select, optionIcon) {
   });
   select.addEventListener("change", paint);
   paint();
+  new MutationObserver(() => button.disabled = select.disabled).observe(select, {
+    attributeFilter: ["disabled"]
+  });
   let active = -1;
   const items = () => [...list.children];
   const mark = (i) => {
@@ -25587,7 +25590,8 @@ function dropdown(select, optionIcon) {
 }
 
 // src/form-back.ts
-var BACK_KEYS = ["date", "slot"];
+var BACK_KEYS = ["date", "eta", "slot"];
+var backOf = (row) => Object.fromEntries(BACK_KEYS.flatMap((k) => typeof row[k] === "string" && row[k] ? [[k, row[k]]] : []));
 var isBackKey = (key) => BACK_KEYS.some((k) => k === key);
 function tripsBack(arrivals, back, keys) {
   return arrivals.map((row) => {
@@ -25607,12 +25611,7 @@ function readBack(arrivals, departures, keys) {
   const [first] = departures;
   if (!first || arrivals.length !== departures.length)
     return;
-  const back = {};
-  for (const key of BACK_KEYS) {
-    const v = first[key];
-    if (typeof v === "string" && v)
-      back[key] = v;
-  }
+  const back = backOf(first);
   const same = tripsBack(arrivals, back, keys);
   return same.every((row, i) => keys.every((k) => (row[k] || "") === (departures[i][k] || ""))) ? back : undefined;
 }
@@ -25646,6 +25645,7 @@ var SLOTS = {
     { value: "晚餐後離開", label: "需要晚餐" }
   ]
 };
+var ETA_LABEL = { in: "預計到達時間", out: "離班時間" };
 var ETA_HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
 function parseEta(text) {
   const t = text.trim();
@@ -25879,17 +25879,15 @@ var tripColumns = (dir, flags, days) => {
       text: dateLabel,
       optional: true
     },
-    ...dir === "in" ? [
-      {
-        key: "eta",
-        label: "預計到達時間",
-        width: 14,
-        kind: "choice",
-        choices: [...ETA_HOURS],
-        parse: parseEta,
-        optional: true
-      }
-    ] : [],
+    {
+      key: "eta",
+      label: ETA_LABEL[dir],
+      width: 14,
+      kind: "choice",
+      choices: [...ETA_HOURS],
+      parse: parseEta,
+      optional: true
+    },
     {
       key: "slot",
       label: dir === "in" ? "抵達後第一餐" : "離開前最後一餐",
@@ -27538,6 +27536,11 @@ function multiselect(opts) {
     const item = items[i];
     if (!item)
       return;
+    if (opts.once) {
+      close();
+      button.focus();
+      return opts.onChange([item.value]);
+    }
     if (item.add) {
       value = [...value, item.add()];
       filter.value = "";
@@ -28557,9 +28560,8 @@ function show(cls, answers) {
     return h("div", {}, h("label", { class: "same-back" }, box, h("span", {}, "和入班一樣")));
   };
   const readBackDates = () => {
-    const first = answers.departures[0];
-    const { date, slot } = first ?? {};
-    return typeof date === "string" && date ? { date, ...typeof slot === "string" ? { slot } : {} } : null;
+    const first = backOf(answers.departures[0] ?? {});
+    return first.date ? first : null;
   };
   const backForm = () => {
     const row = { ...back };
@@ -28567,11 +28569,7 @@ function show(cls, answers) {
       const field = control(c, row, () => {
         return;
       }, () => {
-        const { date, slot } = row;
-        back = {
-          ...typeof date === "string" ? { date } : {},
-          ...typeof slot === "string" ? { slot } : {}
-        };
+        back = backOf(row);
       });
       field.dataset.field = c.key;
       return field;
