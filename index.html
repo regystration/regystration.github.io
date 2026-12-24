@@ -16,7 +16,7 @@
             :root {
         --bg: #fafaf8;
         --fg: #1d1d1b;
-        --muted: #6b6b66;
+        --muted: #55554f;
         --line: #d8d6cf;
         --accent: #2d5a3d;
         --err: #a02020;
@@ -38,12 +38,14 @@
         margin: 0;
         background: var(--bg);
         color: var(--fg);
+        /* thin strokes: it needs more size than a sans-serif */
         font:
-          16px/1.5 -apple-system,
-          "PingFang TC",
-          "Microsoft JhengHei",
-          "Noto Sans TC",
-          sans-serif;
+          20px/1.5 "王漢宗仿宋體標準",
+          "HanWangWCL06",
+          "FangSong",
+          "STFangsong",
+          "Kaiti TC",
+          serif;
       }
       h1 {
         font-size: 26px;
@@ -65,7 +67,7 @@
       }
       .label {
         display: block;
-        font-size: 14px;
+        font-size: 18px;
         color: var(--muted);
         margin-bottom: 4px;
       }
@@ -161,7 +163,7 @@
         flex: none;
         width: 100%;
         padding: 6px 8px;
-        font-size: 14px;
+        font-size: 18px;
       }
       .ms-list .search-field {
         flex: none;
@@ -177,7 +179,7 @@
         top: 0;
         background: var(--card);
         padding: 6px 10px 2px;
-        font-size: 12px;
+        font-size: 15px;
         color: var(--muted);
       }
       .ms-item {
@@ -269,7 +271,7 @@
         color: var(--muted);
       }
       .small {
-        font-size: 14px;
+        font-size: 18px;
       }
       .error {
         white-space: pre-line;
@@ -322,7 +324,7 @@
       .sheet table {
         border-collapse: collapse;
         width: 100%;
-        font-size: 14px;
+        font-size: 18px;
       }
       .sheet th,
       .sheet td {
@@ -486,14 +488,14 @@
         padding: 6px 8px;
       }
       .edit-sheet table {
-        font-size: 18px;
+        font-size: 21px;
       }
       .edit-sheet th,
       .edit-sheet td {
         padding: 4px 6px;
       }
       .edit-sheet th {
-        font-size: 15px;
+        font-size: 19px;
       }
       /* Only what the app has no rule for: the fonts, the phone layout and the grid. */
       /* swap: the text shows at once in the device's own font, until these arrive (if they do) */
