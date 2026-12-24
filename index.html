@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-VIhj7b6T9Wa/8kAVciwydpGEJZ7VuyOdgYcbw9r05jk='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-m57itBidPXJjhlmX8MntoPX9fRc62poRYsyNnpMmW20='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -25368,6 +25368,7 @@ var PATHS = {
   hash: '<path d="M10 4L8 20M16 4l-2 16M5 9h15M4 15h15"/>',
   sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  split: '<path d="M3 12h6"/><path d="M20 6h-5a6 6 0 0 0-6 6 6 6 0 0 0 6 6h5"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
   back: '<path d="M20 12H5"/><path d="M11 6l-6 6 6 6"/>',
   personMinus: '<circle cx="9.5" cy="8" r="4"/><path d="M2.5 20a7 7 0 0 1 14 0"/><path d="M16 11h6"/>',
@@ -27484,12 +27485,23 @@ function multiselect(opts) {
   paint();
   let shown = [];
   let items = [];
+  const toggled = (v) => has(v) ? value.filter((x) => key(x) !== key(v)) : [...value, v];
+  const attempt = (i) => {
+    const item = items[i];
+    opts.onTry?.(item?.value ? toggled(item.value) : null);
+  };
   let active = -1;
   const mark = (i, scroll = true) => {
     active = i;
     items.forEach(({ el }, j) => el.classList.toggle("dd-active", j === i));
     if (scroll)
       items[i]?.el.scrollIntoView({ block: "nearest" });
+  };
+  const point = (i) => {
+    if (i === active)
+      return;
+    mark(i, false);
+    attempt(i);
   };
   const toggle = (i) => {
     const item = items[i];
@@ -27503,7 +27515,7 @@ function multiselect(opts) {
       paint();
       return opts.onChange([...value]);
     }
-    value = has(item.value) ? value.filter((x) => key(x) !== key(item.value)) : [...value, item.value];
+    value = toggled(item.value);
     for (const x of items)
       x.el.setAttribute("aria-selected", String(has(x.value)));
     paint();
@@ -27526,7 +27538,7 @@ function multiselect(opts) {
             class: "dd-item ms-item",
             "aria-selected": String(has(v)),
             onClick: () => toggle(i),
-            onMousemove: () => mark(i, false)
+            onMousemove: () => point(i)
           }, h("span", { class: "ms-tick", "aria-hidden": "true" }), opts.text?.(v) ?? v);
           items.push({ el, value: v });
           return el;
@@ -27534,21 +27546,25 @@ function multiselect(opts) {
       ];
     });
     const found = items.length;
-    for (const { text, add } of opts.more?.(filter.value.trim()) ?? []) {
+    for (const { text, add, value: made } of opts.more?.(filter.value.trim()) ?? []) {
       const i = items.length;
       const el = h("div", {
         role: "option",
         class: "dd-item ms-item ms-more",
         "aria-selected": "false",
         onClick: () => toggle(i),
-        onMousemove: () => mark(i, false)
+        onMousemove: () => point(i)
       }, icon("plus"), text);
-      items.push({ el, value: "", add });
+      items.push({ el, value: made ?? "", add });
       rows.push(el);
     }
     options.replaceChildren(...rows.length ? rows : [h("div", { class: "ms-title" }, opts.nothing ?? "沒有符合的姓名")]);
     mark(found ? 0 : -1);
     options.scrollTop = 0;
+    if (filter.value)
+      attempt(active);
+    else
+      opts.onTry?.(null);
   };
   const isOpen = () => wrap.classList.contains("dd-open");
   const close = () => {
@@ -27625,6 +27641,7 @@ function multiselect(opts) {
       ev.preventDefault();
       if (n)
         mark(ev.key === "ArrowDown" ? (active + 1) % n : active > 0 ? active - 1 : n - 1);
+      attempt(active);
     } else if (ev.key === "Enter") {
       ev.preventDefault();
       toggle(active);
