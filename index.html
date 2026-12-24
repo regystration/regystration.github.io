@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-m57itBidPXJjhlmX8MntoPX9fRc62poRYsyNnpMmW20='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-+9VEspaJhu/ep2aH2SwLZxCEluepST9LUasBz0NkTlA='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -26599,6 +26599,7 @@ function cellGrid(o, start) {
   return {
     paint,
     focus,
+    edit: startEdit,
     select,
     endEdit,
     release,
