@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-10e6PrFZzKFgElx3PeGyr4VO+3+LjtKDnofF5QDkWws='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-OYHps8fp7QarOQtdXPDWYdmHeOZsXxTZFhsXUqqF4Ng='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -26083,7 +26083,17 @@ function cellGrid(o, start) {
     if (!a)
       return "";
     const span = (x, y) => Array.from({ length: y - x + 1 }, (_, i) => x + i);
-    return tableText(span(a.top, a.bottom).map((row) => span(a.left, a.right).map((col) => o.text({ row, col }))));
+    const seen = new Set;
+    const textOnce = (cell) => {
+      const whole = o.merged?.(cell);
+      const key = whole && `${whole.top}/${whole.left}`;
+      if (key && seen.has(key))
+        return "";
+      if (key)
+        seen.add(key);
+      return o.text(cell);
+    };
+    return tableText(span(a.top, a.bottom).map((row) => span(a.left, a.right).map((col) => textOnce({ row, col }))));
   };
   const partOf = (cell) => {
     const e = o.editor(cell);
@@ -26107,6 +26117,7 @@ function cellGrid(o, start) {
       font,
       textAlign
     });
+    editor.style.setProperty("--cell", `${cell.height}px`);
     editor.setAttribute("aria-label", o.label(from));
     if (editing)
       return;
@@ -26172,10 +26183,55 @@ function cellGrid(o, start) {
     if (!editing || !from)
       return;
     setEditing(false);
+    closeList();
     if (save && editor.value.trim() !== typedText(from))
       o.write(from, editor.value);
     paint();
   };
+  const list = h("div", { class: "dd-list grid-suggest", role: "listbox" });
+  let offered = null;
+  let chosen = 0;
+  const closeList = () => {
+    offered = null;
+    list.remove();
+  };
+  const choose = (i) => {
+    chosen = i;
+    [...list.children].forEach((el, k) => {
+      el.classList.toggle("dd-active", k === i);
+      el.setAttribute("aria-selected", String(k === i));
+    });
+  };
+  const take = (i) => {
+    const item = offered?.items[i];
+    if (!offered || !item)
+      return;
+    const { from: start, to: end, whole } = offered;
+    editor.setRangeText(item.text, start, end, "end");
+    closeList();
+    if (whole) {
+      endEdit(true);
+      focus();
+    }
+  };
+  function offer() {
+    const e = from && editing ? o.editor(from) : null;
+    offered = e?.kind === "text" && e.suggest?.(editor.value, editor.selectionStart) || null;
+    if (!offered?.items.length)
+      return closeList();
+    list.replaceChildren(...offered.items.map((item, i) => h("div", {
+      role: "option",
+      class: "dd-item",
+      onMousemove: () => choose(i),
+      onClick: () => take(i)
+    }, item.label ?? item.text, item.hint ? h("span", { class: "muted small" }, ` ${item.hint}`) : null)));
+    choose(0);
+    host.append(list);
+    list.style.left = editor.style.left;
+    list.style.top = `${editor.offsetTop + editor.offsetHeight}px`;
+  }
+  list.onpointerdown = (e) => e.preventDefault();
+  list.onmousedown = (e) => e.preventDefault();
   function overCell(picker) {
     const { left, top, width, height } = editor.style;
     picker.classList.add("grid-picker");
@@ -26268,20 +26324,40 @@ function cellGrid(o, start) {
       paint();
     focus();
   };
+  const next = (cell, dRow, dCol) => {
+    const { top, bottom, left, right } = o.merged?.(cell) ?? {
+      top: cell.row,
+      bottom: cell.row,
+      left: cell.col,
+      right: cell.col
+    };
+    return {
+      row: dRow ? (dRow < 0 ? top : bottom) + dRow : cell.row,
+      col: dCol ? (dCol < 0 ? left : right) + dCol : cell.col
+    };
+  };
   const move = (dRow, dCol, extend = false) => {
     if (!from || !to)
       return;
     if (extend)
-      return select(from, { row: to.row + dRow, col: to.col + dCol });
-    select({ row: from.row + dRow, col: from.col + dCol });
+      return select(from, next(to, dRow, dCol));
+    select(next(from, dRow, dCol));
     focus();
   };
   const tab = (by) => {
     if (!from)
       return;
-    const { cols } = o.size();
-    const n = from.row * cols + from.col + by;
-    select({ row: Math.floor(n / cols), col: (n % cols + cols) % cols });
+    const { rows, cols } = o.size();
+    const at = (n) => ({ row: Math.floor(n / cols), col: n % cols });
+    let n = from.row * cols + from.col + by;
+    const later = () => {
+      const { row, col } = at(n);
+      const whole = o.merged?.({ row, col });
+      return !!whole && (whole.top !== row || whole.left !== col);
+    };
+    while (n > 0 && n < rows * cols - 1 && later())
+      n += by;
+    select(at(Math.max(0, n)));
     focus();
   };
   const ARROWS = {
@@ -26300,6 +26376,27 @@ function cellGrid(o, start) {
       e.preventDefault();
       f();
     };
+    if (offered) {
+      const { length } = offered.items;
+      if (key === "ArrowDown")
+        return done(() => choose((chosen + 1) % length));
+      if (key === "ArrowUp")
+        return done(() => choose((chosen + length - 1) % length));
+      if (key === "Enter" && !e.altKey || key === "Tab")
+        return done(() => take(chosen));
+      if (key === "Escape")
+        return done(closeList);
+    }
+    if (key === "Enter" && e.altKey && editing) {
+      const kind = o.editor(from);
+      return done(() => {
+        if (kind.kind !== "text" || !kind.lines)
+          return;
+        editor.setRangeText(`
+`, editor.selectionStart, editor.selectionEnd, "end");
+        closeList();
+      });
+    }
     if (key === "Enter")
       return done(() => (endEdit(true), move(e.shiftKey ? -1 : 1, 0)));
     if (key === "Tab") {
@@ -26328,7 +26425,12 @@ function cellGrid(o, start) {
       return done(tick);
   };
   editor.oninput = (ev) => {
-    if (editing || !from)
+    if (editing) {
+      if (!(ev instanceof InputEvent && ev.isComposing))
+        offer();
+      return;
+    }
+    if (!from)
       return;
     const e = o.editor(from);
     if (e.kind === "many" && e.search && !(ev instanceof InputEvent && ev.isComposing))
@@ -26341,6 +26443,8 @@ function cellGrid(o, start) {
     to = from;
     paint();
     editor.inputMode = "text";
+    if (!(ev instanceof InputEvent && ev.isComposing))
+      offer();
   };
   const searchList = () => {
     const e = from && o.editor(from);
@@ -26354,7 +26458,14 @@ function cellGrid(o, start) {
     paint();
     pickMany(from, e, query);
   };
-  editor.addEventListener("compositionend", () => setTimeout(() => editing && searchList()));
+  editor.addEventListener("compositionend", () => setTimeout(() => {
+    if (!editing || !from)
+      return;
+    if (o.editor(from).kind === "many")
+      searchList();
+    else
+      offer();
+  }));
   const copy = (e) => {
     e.preventDefault();
     e.clipboardData?.setData("text/plain", selectedText());
