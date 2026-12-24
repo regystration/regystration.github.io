@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-9m4DjJPtxuxT2tzoLKLl0eIoDU/LmbpUqlB0oHUoSJY='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-10e6PrFZzKFgElx3PeGyr4VO+3+LjtKDnofF5QDkWws='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -373,6 +373,14 @@
       .ms.grid-picker,
       .ms.grid-picker .dd-button {
         min-width: 8em;
+      }
+      .form-grid.focused td.on {
+        background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+      }
+      .form-grid.focused td.active {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        background: var(--bg);
       }
       .grid-picker .dd-button {
         height: 100%;
@@ -849,14 +857,6 @@
       }
       .form-grid td.c {
         text-align: center;
-      }
-      .form-grid.focused td.on {
-        background: color-mix(in srgb, var(--accent) 14%, var(--bg));
-      }
-      .form-grid.focused td.active {
-        outline: 2px solid var(--accent);
-        outline-offset: -2px;
-        background: var(--bg);
       }
       .form-grid td.lacking {
         box-shadow: inset 0 0 0 1.5px var(--warn);
@@ -25409,11 +25409,11 @@ function h(tag, props = {}, ...children) {
 var isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 var UNDO_KEY = isMac ? "cmd+z" : "ctrl+z";
 var toastTimer;
-function showUndoButtonToast(text, onUndo) {
+function showUndoButtonToast(text, onUndo, host) {
   showToast([
     h("span", {}, text),
     h("button", { type: "button", class: "undo", onClick: onUndo }, icon("undo"), `復原 (${UNDO_KEY})`)
-  ]);
+  ], host);
 }
 function showToast(content, host) {
   document.querySelector(".toast")?.remove();
@@ -26024,7 +26024,7 @@ function findHeader(table, cols) {
   }
   return null;
 }
-function pasteTable(rows, cols, table, at, types, names, blank) {
+function pasteTable(rows, cols, table, at, types, names, blank, numberOf = (row) => row + 1) {
   const header = findHeader(table, cols);
   let body = header ? table.slice(header.at + 1) : table;
   while (body.length && body.at(-1).every((t) => !t.trim()))
@@ -26044,9 +26044,9 @@ function pasteTable(rows, cols, table, at, types, names, blank) {
       const before = String(row[c.key] ?? "");
       const read = readCell(c, text, types, { names: names(), before });
       if ("left" in read && read.left)
-        errors.push(`第 ${n + 1} 列：${read.left}`);
+        errors.push(`第 ${numberOf(n)} 列：${read.left}`);
       if ("error" in read)
-        errors.push(`第 ${n + 1} 列：${read.error}`);
+        errors.push(`第 ${numberOf(n)} 列：${read.error}`);
       else if (read.value || c.key !== "type")
         setCell(row, c.key, read.value);
     });
@@ -26085,6 +26085,11 @@ function cellGrid(o, start) {
     const span = (x, y) => Array.from({ length: y - x + 1 }, (_, i) => x + i);
     return tableText(span(a.top, a.bottom).map((row) => span(a.left, a.right).map((col) => o.text({ row, col }))));
   };
+  const partOf = (cell) => {
+    const e = o.editor(cell);
+    return e.kind === "text" ? e.part : undefined;
+  };
+  const typedText = (cell) => partOf(cell)?.text ?? o.text(cell);
   function place() {
     const active = from && o.td(from);
     editor.hidden = !active;
@@ -26092,10 +26097,12 @@ function cellGrid(o, start) {
       return;
     const [cell, box] = [active.getBoundingClientRect(), host.getBoundingClientRect()];
     const { font, textAlign } = getComputedStyle(active);
+    const part = editing ? partOf(from)?.over?.getBoundingClientRect() : undefined;
+    const { left, width } = part ? { left: part.left - 4, width: part.width + 8 } : cell;
     Object.assign(editor.style, {
-      left: `${cell.left - box.left - host.clientLeft + host.scrollLeft}px`,
+      left: `${left - box.left - host.clientLeft + host.scrollLeft}px`,
       top: `${cell.top - box.top - host.clientTop + host.scrollTop}px`,
-      width: `${cell.width}px`,
+      width: `${width}px`,
       height: `${cell.height}px`,
       font,
       textAlign
@@ -26155,17 +26162,17 @@ function cellGrid(o, start) {
     if (e.kind === "many")
       return pickMany(from, e);
     setEditing(true);
-    editor.value = o.text(from);
+    editor.value = typedText(from);
     to = from;
     paint();
     focus();
-    editor.setSelectionRange(editor.value.length, editor.value.length);
+    editor.setSelectionRange(partOf(from) ? 0 : editor.value.length, editor.value.length);
   };
   const endEdit = (save) => {
     if (!editing || !from)
       return;
     setEditing(false);
-    if (save && editor.value.trim() !== o.text(from))
+    if (save && editor.value.trim() !== typedText(from))
       o.write(from, editor.value);
     paint();
   };
@@ -27377,6 +27384,14 @@ function multiselect(opts) {
     const item = items[i];
     if (!item)
       return;
+    if (item.add) {
+      value = [...value, item.add()];
+      filter.value = "";
+      shown = grouped();
+      draw();
+      paint();
+      return opts.onChange([...value]);
+    }
     value = has(item.value) ? value.filter((x) => key(x) !== key(item.value)) : [...value, item.value];
     for (const x of items)
       x.el.setAttribute("aria-selected", String(has(x.value)));
@@ -27407,8 +27422,21 @@ function multiselect(opts) {
         })
       ];
     });
+    const found = items.length;
+    for (const { text, add } of opts.more?.(filter.value.trim()) ?? []) {
+      const i = items.length;
+      const el = h("div", {
+        role: "option",
+        class: "dd-item ms-item ms-more",
+        "aria-selected": "false",
+        onClick: () => toggle(i),
+        onMousemove: () => mark(i, false)
+      }, icon("plus"), text);
+      items.push({ el, value: "", add });
+      rows.push(el);
+    }
     options.replaceChildren(...rows.length ? rows : [h("div", { class: "ms-title" }, opts.nothing ?? "沒有符合的姓名")]);
-    mark(items.length ? 0 : -1);
+    mark(found ? 0 : -1);
     options.scrollTop = 0;
   };
   const isOpen = () => wrap.classList.contains("dd-open");
@@ -27440,13 +27468,16 @@ function multiselect(opts) {
     placeList(list, button);
     list.style.minWidth = `${minWidth = Math.max(minWidth, list.offsetWidth)}px`;
   };
-  const open = () => {
+  const grouped = () => {
     const groups = opts.groups();
     const known = new Set(groups.flatMap((g) => g.options.map(key)));
-    shown = [
+    return [
       { title: opts.otherTitle, options: value.filter((v) => !known.has(key(v))) },
       ...groups
     ];
+  };
+  const open = () => {
+    shown = grouped();
     filter.value = query;
     query = "";
     draw();
@@ -27482,7 +27513,7 @@ function multiselect(opts) {
     } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
       ev.preventDefault();
       if (n)
-        mark((active + (ev.key === "ArrowDown" ? 1 : n - 1)) % n);
+        mark(ev.key === "ArrowDown" ? (active + 1) % n : active > 0 ? active - 1 : n - 1);
     } else if (ev.key === "Enter") {
       ev.preventDefault();
       toggle(active);
@@ -27529,6 +27560,7 @@ function formGrid(o) {
   const sheet = h("div", { class: "sheet edit-sheet form-grid" }, table);
   const count = () => Math.max(rows.length + SPARE, MIN_ROWS);
   const textOf = (row, col) => formValue(cols[col], rows[row]?.[cols[col].key]);
+  const numberOf = (row) => o.number?.(row) ?? row + 1;
   const change = (edit) => {
     const before = JSON.stringify(rows);
     edit();
@@ -27544,10 +27576,10 @@ function formGrid(o) {
     return rows[n];
   };
   function draw() {
-    table.replaceChildren(h("thead", {}, h("tr", {}, h("th", { class: "n" }, "#"), ...cols.map((c) => h("th", {}, c.label)))), h("tbody", {}, ...Array.from({ length: count() }, (_, row) => h("tr", {}, h("th", { class: "n", scope: "row" }, String(row + 1), rows[row] && !isBlankRow(rows[row]) ? h("button", {
+    table.replaceChildren(h("thead", {}, h("tr", {}, h("th", { class: "n" }, "#"), ...cols.map((c) => h("th", {}, c.label)))), h("tbody", {}, ...Array.from({ length: count() }, (_, row) => h("tr", {}, h("th", { class: "n", scope: "row" }, String(numberOf(row)), ...rows[row] && !isBlankRow(rows[row]) ? o.tools?.(row) ?? [] : [], rows[row] && !isBlankRow(rows[row]) ? h("button", {
       type: "button",
       title: "刪除這一列",
-      "aria-label": `刪除${o.title}第 ${row + 1} 列`,
+      "aria-label": `刪除${o.title}第 ${numberOf(row)} 列`,
       onClick: () => removeRow(row)
     }, icon("trash")) : null), ...cols.map((c, col) => h("td", { role: "gridcell", class: c.bool ? "c" : c.width >= LONG ? "long" : "" }, textOf(row, col)))))));
     grid?.paint();
@@ -27563,6 +27595,9 @@ function formGrid(o) {
   }));
   const editorOf = ({ row, col }) => {
     const c = cols[col];
+    const own = o.editor?.(row, c);
+    if (own)
+      return own;
     const value = String(rows[row]?.[c.key] ?? "");
     if (c.bool)
       return { kind: "tick" };
@@ -27600,7 +27635,7 @@ function formGrid(o) {
     size: () => ({ rows: count(), cols: cols.length, filled: rows.length }),
     td: ({ row, col }) => table.tBodies[0]?.rows[row]?.cells[col + 1],
     placeOf,
-    label: ({ row, col }) => `${o.title}第 ${row + 1} 列 ${cols[col].label}`,
+    label: ({ row, col }) => `${o.title}第 ${numberOf(row)} 列 ${cols[col].label}`,
     text: ({ row, col }) => textOf(row, col),
     editor: editorOf,
     paint: paintCells,
@@ -27609,9 +27644,9 @@ function formGrid(o) {
       const before = String(rows[row]?.[c.key] ?? "");
       const read = readCell(c, text, o.types, { names: o.names(), before });
       if ("error" in read)
-        o.note(`第 ${row + 1} 列：${read.error}`);
+        o.note(`第 ${numberOf(row)} 列：${read.error}`);
       else {
-        o.note(read.left ? `第 ${row + 1} 列：${read.left}` : "");
+        o.note(read.left ? `第 ${numberOf(row)} 列：${read.left}` : "");
         if (read.value || rows[row])
           change(() => setCell(rowAt(row), c.key, read.value));
       }
@@ -27640,7 +27675,7 @@ function formGrid(o) {
       let done = { rows: 0, columns: 0, errors: [] };
       change(() => {
         const at = { row: a.top, col: a.left };
-        done = pasteTable(rows, cols, texts, at, o.types, o.names, o.blank);
+        done = pasteTable(rows, cols, texts, at, o.types, o.names, o.blank, numberOf);
       });
       o.note(done.errors.length ? [`有 ${done.errors.length} 格沒有完整貼上：`, ...done.errors.slice(0, 10)].join(`
 `) : "");
@@ -27657,11 +27692,12 @@ function formGrid(o) {
   cells.paint();
   const removeRow = (row) => {
     cells.endEdit(true);
+    const what = `第 ${numberOf(row)} 列`;
     change(() => rows.splice(row, 1));
     draw();
     cells.select({ row, col: 0 }, undefined, false);
     cells.focus();
-    o.deleted(`第 ${row + 1} 列`);
+    o.deleted(what);
   };
   const addRow = iconButtonText("plus", o.add, () => {
     cells.endEdit(true);
@@ -27673,6 +27709,7 @@ function formGrid(o) {
     cells.focus();
   });
   return {
+    draw,
     el: h("div", {}, sheet, h("div", { class: "row tight" }, addRow)),
     at: () => {
       const at = sheet.classList.contains("focused") && cells.selection();
