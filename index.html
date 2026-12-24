@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-rbZ9hkWN/YnPy5PqCN6MUARx65D4p6JNGZcb9x+BU2E='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-URm6mq4G0Wid5XrSmg9939PyEO7HfyuELhrS4uN6I9A='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -25310,6 +25310,7 @@ function reading(syllable) {
     initials: initial ? initials : [final.charAt(0)]
   };
 }
+var ALSO = { 長: ["zhang"] };
 var cache = new Map;
 function charsOf(text) {
   const known = cache.get(text);
@@ -25327,7 +25328,7 @@ function charsOf(text) {
   const out = chars.map(({ c, from }, i) => ({
     from,
     to: from + c.length,
-    readings: /\p{Script=Han}/u.test(c) ? [...new Set([asName[i], plain[i]])].filter((s) => s !== undefined && /^[a-zü]+$/.test(s)).map((s) => reading(s)) : []
+    readings: /\p{Script=Han}/u.test(c) ? [...new Set([asName[i], plain[i], ...ALSO[c] ?? []])].filter((s) => s !== undefined && /^[a-zü]+$/.test(s)).map((s) => reading(s)) : []
   }));
   cache.set(text, out);
   return out;
@@ -25861,12 +25862,14 @@ function norm(s) {
 // src/participant-types.ts
 var MEMBER_TYPE = "班員";
 var SERVICE_TYPE = "服務";
+var DEFAULT_TYPES = [MEMBER_TYPE, SERVICE_TYPE];
 var squeeze = (s) => s.replace(/\s/g, "");
 var TYPE_SEP = "＋";
 var SPLIT = /[＋+、，,／/&＆]/;
 var typeParts = (type) => type.split(TYPE_SEP).filter(Boolean);
 var hasType = (p, type) => typeParts(p.type).includes(type);
 var typeConflict = (parts) => parts.includes(MEMBER_TYPE) && parts.includes(SERVICE_TYPE) ? `「${MEMBER_TYPE}」和「${SERVICE_TYPE}」不能同時是一個人的組別。` : undefined;
+var typeRivals = (type) => DEFAULT_TYPES.filter((t) => t !== type && typeConflict([t, type]) !== undefined);
 var rankIn = (list, t) => {
   const i = list.indexOf(t);
   return i < 0 ? list.length : i;
@@ -27569,7 +27572,12 @@ function multiselect(opts) {
   paint();
   let shown = [];
   let items = [];
-  const toggled = (v) => has(v) ? value.filter((x) => key(x) !== key(v)) : [...value, v];
+  const toggled = (v) => {
+    if (has(v))
+      return value.filter((x) => key(x) !== key(v));
+    const rivals = opts.rivals?.(v) ?? [];
+    return [...value.filter((x) => !rivals.includes(x)), v];
+  };
   const attempt = (i) => {
     const item = items[i];
     opts.onTry?.(item?.value ? toggled(item.value) : null);
@@ -27647,7 +27655,7 @@ function multiselect(opts) {
       items.push({ el, value: made ?? "", add });
       rows.push(el);
     }
-    options.replaceChildren(...rows.length ? rows : [h("div", { class: "ms-title" }, opts.nothing ?? "沒有符合的姓名")]);
+    options.replaceChildren(...rows.length ? rows : [h("div", { class: "ms-title" }, opts.nothing ?? "沒有符合的選項")]);
     mark(found ? 0 : -1);
     options.scrollTop = 0;
     if (filter.value)
@@ -28424,7 +28432,8 @@ function show(cls, answers) {
         groups: () => [{ title: c.label, options: [...cls.types] }],
         otherTitle: "其他",
         matches: matchesName,
-        placeholder: "搜尋組別",
+        rivals: typeRivals,
+        placeholder: "搜尋組別或拼音",
         nothing: "沒有符合的組別",
         separator: TYPE_SEP,
         onChange: (parts) => set(joinTypes(parts, cls.types))
