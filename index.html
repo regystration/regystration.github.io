@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-XSp7OAQdTLP5Xg+HzRvas//mu6tlsxLSFPF2Luu/Mi8='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-UV9Qok4VdJYpcRW9vf3R6gq0NU7uQGmCpxeAAcrNudQ='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -28297,6 +28297,10 @@ function riderGaps(groups, all = groups) {
     }
   return gaps;
 }
+var shownIn = (g) => {
+  const shown = new Map(g?.participants.map((p) => [cleanName(p.name), shownName(p.name)]));
+  return (name) => shown.get(name) ?? name;
+};
 
 // src/unregistered-passengers.ts
 function unregisteredPassengers(groups) {
@@ -28405,18 +28409,19 @@ function formGaps(answers, labels) {
     return t.missing.map((label) => cell(list, t.index, who, TRIP_KEYS[label]));
   });
   const { others } = answers;
+  const shown = shownIn(group);
   const known = (names, name) => !!names?.some((n) => cleanName(n) === name);
   return [
     ...people,
     ...trips,
     ...riderGaps([group]).flatMap((r) => r.names.filter((name) => !known(others?.[r.direction], name)).map((name) => ({
       list: listOf(r.direction),
-      text: `${name}：坐哪一輛車${r.direction === "in" ? "來" : "回去"}`,
+      text: `${shown(name)}：坐哪一輛車${r.direction === "in" ? "來" : "回去"}`,
       kind: "rider"
     }))),
     ...unregisteredPassengers([group]).filter((p) => !known(others?.listed, p.name)).map((p) => ({
       list: "participants",
-      text: `${p.name}：在車上，但不在名單`,
+      text: `${p.shown}：在車上，但不在名單`,
       kind: "stranger"
     }))
   ];
