@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-Ol4MWpRYZKpB/QpVR7K6u9tuKStApAFUH9SEUpgRAdU='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-cZA7KVpX+ukqP4O/ikwitsn9+d0xmnw7szB/hT/x7q8='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -26343,6 +26343,16 @@ function cellGrid(o, start) {
   const closeList = () => {
     offered = null;
     list.remove();
+    window.removeEventListener("resize", follow);
+    document.removeEventListener("scroll", follow, true);
+  };
+  const follow = (ev) => {
+    if (ev.target instanceof Node && list.contains(ev.target))
+      return;
+    if (list.isConnected && inWindow(editor))
+      placeList(list, editor);
+    else
+      closeList();
   };
   const choose = (i) => {
     chosen = i;
@@ -26350,6 +26360,10 @@ function cellGrid(o, start) {
       el.classList.toggle("dd-active", k === i);
       el.setAttribute("aria-selected", String(k === i));
     });
+  };
+  const chooseByKey = (i) => {
+    choose(i);
+    list.children[i]?.scrollIntoView({ block: "nearest" });
   };
   const take = (i) => {
     const item = offered?.items[i];
@@ -26376,8 +26390,10 @@ function cellGrid(o, start) {
     }, item.label ?? item.text, item.hint ? h("span", { class: "muted small" }, ` ${item.hint}`) : null)));
     choose(0);
     host.append(list);
-    list.style.left = editor.style.left;
-    list.style.top = `${editor.offsetTop + editor.offsetHeight}px`;
+    placeList(list, editor);
+    list.scrollTop = 0;
+    window.addEventListener("resize", follow);
+    document.addEventListener("scroll", follow, true);
   }
   list.onpointerdown = (e) => e.preventDefault();
   list.onmousedown = (e) => e.preventDefault();
@@ -26528,9 +26544,9 @@ function cellGrid(o, start) {
     if (offered) {
       const { length } = offered.items;
       if (key === "ArrowDown")
-        return done(() => choose((chosen + 1) % length));
+        return done(() => chooseByKey((chosen + 1) % length));
       if (key === "ArrowUp")
-        return done(() => choose((chosen + length - 1) % length));
+        return done(() => chooseByKey((chosen + length - 1) % length));
       if (key === "Enter" && !e.altKey || key === "Tab")
         return done(() => take(chosen));
       if (key === "Escape")
