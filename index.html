@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-cZA7KVpX+ukqP4O/ikwitsn9+d0xmnw7szB/hT/x7q8='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-UZFUt3YyLfDg5VtMOXxqZwYwUSN8tfqLJ0cVSvhE4f4='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -191,6 +191,43 @@
       }
       .ms-list .search-field {
         flex: none;
+      }
+      /* the pinyin beside each item, lined up (src/pinyin-item.ts) */
+      .py-name {
+        display: inline-block;
+        min-width: var(--py-name, 0);
+      }
+      .py {
+        padding-left: 12px;
+        /* has every letter with a tone mark, which the fonts of the app lack */
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        font-size: 0.85em;
+        color: var(--muted);
+      }
+      .dd-item mark {
+        color: #000;
+        background: #ffe97a;
+      }
+      /* 模糊音: typed but not in the pinyin, and in it but not typed */
+      .py del {
+        color: var(--del-ink);
+        text-decoration: line-through;
+      }
+      .py ins {
+        color: var(--add-ink);
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+      }
+      .ms-hint {
+        flex: none;
+        padding: 0 10px;
+        font-size: 15px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .ms-hint:empty,
+      .dd-quiet .ms-hint {
+        display: none;
       }
       .ms-options {
         flex: 1 1 auto;
@@ -25346,17 +25383,25 @@ function syllables(name) {
 }
 
 // src/pinyin-search.ts
-function reading(syllable) {
+function reading(syllable, toned) {
   const [, initial = "", final = ""] = /^(zh|ch|sh|[^aeiouüv])?(.*)$/.exec(syllable);
   const initials = /^[zcs]/.test(initial) ? [initial[0], `${initial[0]}h`] : [initial];
   const finals = final.endsWith("ng") ? [final, /[aei]ng$/.test(final) ? final.slice(0, -1) : final] : [final, /[aei]n$/.test(final) ? `${final}g` : final];
   const spelt = [...new Set(finals)].flatMap((f) => f.includes("ü") ? [f.replace("ü", "v"), f.replace("ü", "u")] : [f]);
   return {
+    syllable,
+    toned,
     full: initials.flatMap((i) => spelt.map((f) => i + f)),
     initials: initial ? initials : [final.charAt(0)]
   };
 }
-var ALSO = { 長: ["zhang"] };
+var toneless = (s) => s.normalize("NFD").replace(/[\u0300\u0301\u0304\u030C]/g, "").normalize("NFC");
+var TONE_FIX = { 麗: "lì" };
+function tonedOf(c, syllable, inText) {
+  const all = [TONE_FIX[c] ?? "", inText ?? "", ...pinyin(c, { type: "array", multiple: true })];
+  return all.find((t) => toneless(t) === syllable && t.length === syllable.length) ?? syllable;
+}
+var ALSO = { 長: ["zhang"], 大: ["da"] };
 var cache = new Map;
 function charsOf(text) {
   const known = cache.get(text);
@@ -25371,41 +25416,105 @@ function charsOf(text) {
   }
   const asName = syllables(text);
   const plain = pinyin(chars.map((x) => x.c).join(""), { toneType: "none", type: "array" });
+  const tones = pinyin(chars.map((x) => x.c).join(""), {
+    type: "array",
+    toneSandhi: false,
+    surname: "head"
+  });
   const out = chars.map(({ c, from }, i) => ({
     from,
     to: from + c.length,
-    readings: /\p{Script=Han}/u.test(c) ? [...new Set([asName[i], plain[i], ...ALSO[c] ?? []])].filter((s) => s !== undefined && /^[a-zü]+$/.test(s)).map((s) => reading(s)) : []
+    readings: /\p{Script=Han}/u.test(c) ? [...new Set([...ALSO[c] ?? [], asName[i], plain[i]])].filter((s) => s !== undefined && /^[a-zü]+$/.test(s)).map((s) => reading(s, tonedOf(c, s, tones[i]))) : []
   }));
   cache.set(text, out);
   return out;
 }
 function matchFrom(chars, i, word) {
   if (!word)
-    return i;
-  for (const { full, initials } of chars[i]?.readings ?? []) {
+    return [];
+  for (const { syllable, toned, full, initials } of chars[i]?.readings ?? []) {
     if (full.some((s) => s.startsWith(word)))
-      return i + 1;
+      return [{ syllable, toned, typed: word }];
     for (const s of [...full, ...initials]) {
-      const end = word.startsWith(s) ? matchFrom(chars, i + 1, word.slice(s.length)) : -1;
-      if (end >= 0)
-        return end;
+      const rest = word.startsWith(s) ? matchFrom(chars, i + 1, word.slice(s.length)) : null;
+      if (rest)
+        return [{ syllable, toned, typed: s }, ...rest];
     }
   }
-  return -1;
+  return null;
+}
+function pinyinMatches(chars, word) {
+  const typed = word.replaceAll("ü", "v");
+  if (!/^[a-z]+$/.test(typed))
+    return [];
+  const out = [];
+  for (let at = 0;at < chars.length; at++) {
+    const parts = matchFrom(chars, at, typed);
+    if (!parts)
+      continue;
+    out.push({ at, parts });
+    at += parts.length - 1;
+  }
+  return out;
 }
 function pinyinRanges(text, word) {
-  const typed = word.replaceAll("ü", "v");
-  if (!/^[a-z]+$/.test(typed) || !/\p{Script=Han}/u.test(text))
+  if (!/\p{Script=Han}/u.test(text))
     return [];
   const chars = charsOf(text);
+  return pinyinMatches(chars, word).map(({ at, parts }) => [
+    chars[at].from,
+    chars[at + parts.length - 1].to
+  ]);
+}
+function compare({ syllable, toned, typed }, last) {
   const out = [];
-  for (let i = 0;i < chars.length; i++) {
-    const end = matchFrom(chars, i, typed);
-    if (end < 0)
-      continue;
-    out.push([chars[i].from, chars[end - 1].to]);
-    i = end - 1;
+  const add = (text, kind) => {
+    const before = out.at(-1);
+    if (before?.kind === kind)
+      before.text += text;
+    else if (text)
+      out.push({ text, kind });
+  };
+  let [left, right] = [syllable, typed];
+  if (/^[zcs]/.test(syllable)) {
+    add(syllable[0], "typed");
+    const [has, got] = [syllable[1] === "h", typed[1] === "h"];
+    if (has)
+      add("h", got ? "typed" : typed.length > 1 ? "missing" : "rest");
+    else if (got)
+      add("h", "extra");
+    left = syllable.slice(has ? 2 : 1);
+    right = typed.slice(got ? 2 : 1);
   }
+  const same = (a, b) => a === b || a === "ü" && (b === "v" || b === "u");
+  let n = 0;
+  while (n < right.length && same(left[n], right[n]))
+    n++;
+  add(left.slice(0, n), "typed");
+  add(left.slice(n), n && !last ? "missing" : "rest");
+  add(right.slice(n), "extra");
+  let at = 0;
+  return out.map((x) => x.kind === "extra" ? x : { ...x, text: toned.slice(at, at += x.text.length) });
+}
+function pinyinSpelling(text, word) {
+  const chars = charsOf(text);
+  if (!chars.some((c) => c.readings.length))
+    return [];
+  const found = new Map;
+  for (const { at, parts } of pinyinMatches(chars, word))
+    parts.forEach((p, i) => {
+      const initialOnly = !/[aeiouvü]/.test(p.typed) || p.typed.length === 1;
+      found.set(at + i, compare(p, initialOnly || i === parts.length - 1));
+    });
+  const out = [];
+  chars.forEach((c, i) => {
+    const before = chars[i - 1];
+    const apart = before && (c.readings.length || before.readings.length);
+    if (apart && [before, c].every((x) => /[\p{L}\p{N}]/u.test(text.slice(x.from, x.to))))
+      out.push({ text: " ", kind: "rest" });
+    const syllable = c.readings[0]?.toned ?? text.slice(c.from, c.to);
+    out.push(...found.get(i) ?? [{ text: syllable, kind: "rest" }]);
+  });
   return out;
 }
 function matchRanges(text, word, pinyin) {
@@ -25415,10 +25524,35 @@ function matchRanges(text, word, pinyin) {
     out.push([i, i + word.length]);
   return out;
 }
+function joinRanges(ranges) {
+  const out = [];
+  for (const [from, to] of ranges.toSorted((a, b) => a[0] - b[0])) {
+    const last = out.at(-1);
+    if (last && from <= last[1])
+      last[1] = Math.max(last[1], to);
+    else
+      out.push([from, to]);
+  }
+  return out;
+}
 function matchesName(name, query) {
   const bare = (s) => s.toLowerCase().replace(/[\s'’]/g, "");
   const q = bare(query);
   return !q || matchRanges(bare(name), q, true).length > 0;
+}
+function pinyinInitials(text) {
+  const letters = charsOf(text).map((c) => c.readings[0]?.initials[0]);
+  return letters.every(Boolean) ? letters.join("") : "";
+}
+function pinyinHint(names, matches = matchesName) {
+  for (const name of names) {
+    if (!/^\p{Script=Han}{2,4}$/u.test(name))
+      continue;
+    const typed = pinyinInitials(name);
+    if (typed && matches(name, typed))
+      return `拼音首字母：${typed} → ${name}`;
+  }
+  return "";
 }
 var sortKeys = new Map;
 function sortKey(name) {
@@ -25522,6 +25656,32 @@ function hideToast() {
   document.querySelector(".toast")?.remove();
 }
 
+// src/pinyin-item.ts
+var bare = (query) => query.toLowerCase().replace(/[\s'’]/g, "");
+var lettersOf = ({ text, kind }) => kind === "typed" ? h("mark", {}, text) : kind === "extra" ? h("del", {}, text) : kind === "missing" ? h("ins", {}, text) : text;
+var LONGEST = 12;
+function alignPinyin(box) {
+  box.style.setProperty("--py-name", "0px");
+  const names = [...box.querySelectorAll(".py-name:has(+ .py)")];
+  const width = Math.max(0, ...names.map((el) => el.getBoundingClientRect().width));
+  box.style.setProperty("--py-name", `${Math.ceil(width)}px`);
+}
+function pinyinItem(text, query, name = text) {
+  const word = bare(query);
+  const marked = [];
+  let at = 0;
+  for (const [from, to] of word ? joinRanges(matchRanges(name, word, true)) : []) {
+    marked.push(text.slice(at, from), h("mark", {}, text.slice(from, to)));
+    at = to;
+  }
+  marked.push(text.slice(at));
+  const spelling = name.length > LONGEST ? [] : pinyinSpelling(name, word);
+  return [
+    h("span", { class: "py-name" }, ...marked),
+    ...spelling.length ? [h("span", { class: "py", "aria-hidden": "true" }, ...spelling.map(lettersOf))] : []
+  ];
+}
+
 // src/search-field.ts
 function searchField(input) {
   const clear = h("button", {
@@ -25570,7 +25730,8 @@ function dropdown(select, optionIcon) {
     "aria-label": `${label0 ?? ""}搜尋`
   });
   const options = h("div", { class: "ms-options", role: "listbox" });
-  const list = h("div", { class: "dd-list ms-list dd-one" }, searchField(filter), options);
+  const hint = h("div", { class: "ms-hint" });
+  const list = h("div", { class: "dd-list ms-list dd-one" }, searchField(filter), hint, options);
   const wrap = h("div", { class: "dd" }, select, button);
   select.classList.add("dd-native");
   select.tabIndex = -1;
@@ -25635,12 +25796,13 @@ function dropdown(select, optionIcon) {
     onMousedown: (ev) => ev.preventDefault(),
     onClick: () => choose(index),
     onMousemove: () => mark(shown.findIndex((x) => x.index === index))
-  }, optionIcon?.(o.value) ?? null, o.textContent || " ");
+  }, optionIcon?.(o.value) ?? null, ...list.classList.contains("dd-quiet") || !o.value ? [o.textContent || " "] : pinyinItem(o.textContent || " ", filter.value));
   const draw = () => {
     const query = filter.value.trim();
     list.classList.toggle("dd-quiet", !filter.value && select.options.length < LONG_LIST);
     shown = [...select.options].flatMap((o, index) => !query || o.value && matchesName(o.textContent ?? "", query) ? [{ index, el: optionOf(o, index) }] : []);
     options.replaceChildren(...shown.length ? shown.map(({ el }) => el) : [h("div", { class: "ms-title" }, "沒有符合的選項")]);
+    alignPinyin(options);
     if (query)
       mark(shown.length ? 0 : -1);
     else
@@ -25650,9 +25812,11 @@ function dropdown(select, optionIcon) {
     if (wrap.classList.contains("dd-open"))
       return;
     filter.value = "";
+    hint.textContent = pinyinHint([...select.options].map((o) => o.textContent ?? ""));
     draw();
     wrap.append(list);
     wrap.classList.add("dd-open");
+    alignPinyin(options);
     placeList(list, button);
     list.style.minWidth = `${list.offsetWidth}px`;
     mark(active);
@@ -26441,6 +26605,7 @@ function cellGrid(o, start) {
   }
   function pickMany(at, e, query = "") {
     let text = null;
+    let closedBy = null;
     const picker = e.picker({
       label: o.label(at),
       query,
@@ -26453,6 +26618,13 @@ function cellGrid(o, start) {
           o.write(at, text);
           paint();
         }
+        if (text === null || !closedBy)
+          return;
+        const by = closedBy.shiftKey ? -1 : 1;
+        if (closedBy.key === "Tab")
+          tab(by);
+        else
+          move(by, 0);
       }
     });
     const remove = overCell(picker);
@@ -26460,6 +26632,17 @@ function cellGrid(o, start) {
       if (ev.key === "Tab")
         ev.preventDefault();
     });
+    if (e.moves)
+      picker.addEventListener("keydown", (ev) => {
+        if (ev.isComposing)
+          return;
+        closedBy = ev.key === "Enter" || ev.key === "Tab" ? ev : null;
+        if (ev.key !== "Tab")
+          return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        picker.querySelector(".dd-active")?.click();
+      }, true);
     picker.querySelector("button")?.click();
   }
   const tick = () => {
@@ -27621,7 +27804,8 @@ function multiselect(opts) {
     "aria-multiselectable": "true",
     "aria-label": `${opts.label} 選項`
   });
-  const list = h("div", { class: "dd-list ms-list" }, searchField(filter), options);
+  const hint = h("div", { class: "ms-hint" });
+  const list = h("div", { class: "dd-list ms-list" }, searchField(filter), hint, options);
   const wrap = h("div", { class: "dd ms" }, button);
   const paint = () => {
     if (opts.face) {
@@ -27682,6 +27866,10 @@ function multiselect(opts) {
     if (isOpen() && button.isConnected)
       place();
   };
+  const itemText = (v) => {
+    const shownAs = opts.text?.(v) ?? v;
+    return pinyinItem(shownAs, filter.value, !v || shownAs.startsWith(v) ? v : shownAs);
+  };
   const draw = () => {
     items = [];
     const rows = shown.flatMap(({ title, options }) => {
@@ -27698,7 +27886,7 @@ function multiselect(opts) {
             "aria-selected": String(has(v)),
             onClick: () => toggle(i),
             onMousemove: () => point(i)
-          }, h("span", { class: "ms-tick", "aria-hidden": "true" }), opts.text?.(v) ?? v);
+          }, h("span", { class: "ms-tick", "aria-hidden": "true" }), ...itemText(v));
           items.push({ el, value: v });
           return el;
         })
@@ -27720,6 +27908,10 @@ function multiselect(opts) {
     options.replaceChildren(...rows.length ? rows : [h("div", { class: "ms-title" }, opts.nothing ?? "沒有符合的選項")]);
     mark(found ? 0 : -1);
     options.scrollTop = 0;
+    if (opts.start) {
+      const values = items.map((x) => x.value);
+      mark(opts.start(filter.value.trim(), values));
+    }
     if (filter.value)
       attempt(active);
     else
@@ -27737,9 +27929,15 @@ function multiselect(opts) {
     document.removeEventListener("scroll", onScroll, true);
     opts.onClose?.();
   };
+  const leave = () => {
+    if (!isOpen())
+      return;
+    opts.onLeave?.(filter.value.trim());
+    close();
+  };
   const outside = (ev) => {
     if (!(ev.target instanceof Node && wrap.contains(ev.target)))
-      close();
+      leave();
   };
   const onScroll = (ev) => {
     if (ev.target instanceof Node && list.contains(ev.target))
@@ -27751,6 +27949,7 @@ function multiselect(opts) {
   };
   let minWidth = 0;
   const place = () => {
+    alignPinyin(options);
     placeList(list, button);
     list.style.minWidth = `${minWidth = Math.max(minWidth, list.offsetWidth)}px`;
   };
@@ -27766,6 +27965,7 @@ function multiselect(opts) {
     shown = grouped();
     filter.value = query;
     query = "";
+    hint.textContent = pinyinHint(shown.flatMap((g) => g.options), opts.matches);
     draw();
     wrap.append(list);
     wrap.classList.add("dd-open");
@@ -27786,7 +27986,10 @@ function multiselect(opts) {
   };
   options.onpointerdown = (ev) => ev.preventDefault();
   options.onmousedown = (ev) => ev.preventDefault();
-  filter.oninput = draw;
+  filter.oninput = () => {
+    draw();
+    place();
+  };
   filter.onkeydown = (ev) => {
     if (ev.isComposing)
       return;
@@ -27812,7 +28015,7 @@ function multiselect(opts) {
   };
   wrap.addEventListener("focusout", (ev) => {
     if (ev.relatedTarget instanceof Node && !wrap.contains(ev.relatedTarget))
-      close();
+      leave();
   });
   return wrap;
 }
