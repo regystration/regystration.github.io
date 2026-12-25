@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-UZFUt3YyLfDg5VtMOXxqZwYwUSN8tfqLJ0cVSvhE4f4='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-XSp7OAQdTLP5Xg+HzRvas//mu6tlsxLSFPF2Luu/Mi8='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -28,6 +28,7 @@
         --chg-bg: #fdebd0;
         --chg-ink: #8a4b00;
         --warn: #9a5b00;
+        --warn-bg: #fffaf0; /* of the warnings: light, so the thin 仿宋 on it is easy to read */
         /* lightness and chroma of a row's colour; its hue is on the element */
         --group-tone: 89% 0.075;
       }
@@ -25983,6 +25984,7 @@ function parseDate(text, options) {
 // src/attendance.ts
 var INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/g;
 var cleanName = (s) => s.replace(/[\s　]/g, "").replace(INVISIBLE, "");
+var shownName = (s) => /\p{Script=Latin}/u.test(s) ? s.replace(INVISIBLE, "").replace(/\s+/g, " ").trim() : cleanName(s);
 var BETWEEN_NAMES = /[、,，;；\n]+|\/(?<!\b[ASD]\/(?=[LPO]\b))|(?<=\p{Script=Han}\s*)[.．。](?=\s*\p{Script=Han})/iu;
 function splitPassengers(text) {
   let qian = 0;
@@ -28231,6 +28233,15 @@ var fields = (dir) => [
     }
   ]
 ];
+var TRIP_KEYS = {
+  日期: "date",
+  時段: "slot",
+  預計到達時間: "eta",
+  司機: "driver",
+  車牌: "plate",
+  司機電話: "phone",
+  乘客: "passengers"
+};
 function tripGaps(groups) {
   const gaps = [];
   for (const g of groups)
@@ -28299,7 +28310,13 @@ function unregisteredPassengers(groups) {
         continue;
       const key = `${g.id}
 ${name}`;
-      const u = found.get(key) ?? { name, groupId: g.id, group: g.name, trips: [] };
+      const u = found.get(key) ?? {
+        name,
+        shown: shownName(raw),
+        groupId: g.id,
+        group: g.name,
+        trips: []
+      };
       found.set(key, u);
       if (!u.trips.some((x) => x.direction === direction && x.date === t.date && x.slot === t.slot && x.driver === t.driver))
         u.trips.push({
@@ -28323,15 +28340,6 @@ ${name}`;
 var textOf = (row, key) => {
   const v = row[key];
   return typeof v === "string" ? v.trim() : "";
-};
-var TRIP_KEYS = {
-  日期: "date",
-  時段: "slot",
-  預計到達時間: "eta",
-  司機: "driver",
-  車牌: "plate",
-  司機電話: "phone",
-  乘客: "passengers"
 };
 function formGaps(answers, labels) {
   const cell = (list, index, who, key) => ({
