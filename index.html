@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-UV9Qok4VdJYpcRW9vf3R6gq0NU7uQGmCpxeAAcrNudQ='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-HcKHckXur81kJ1DKggA5U8KCEBBiB3yLmIPnMsE9h5w='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -26075,6 +26075,7 @@ function norm(s) {
 var MEMBER_TYPE = "班員";
 var SERVICE_TYPE = "服務";
 var DEFAULT_TYPES = [MEMBER_TYPE, SERVICE_TYPE];
+var NEW_CLASS_TYPES = [...DEFAULT_TYPES, "輔導", "帶班"];
 var squeeze = (s) => s.replace(/\s/g, "");
 var TYPE_SEP = "＋";
 var SPLIT = /[＋+、，,／/&＆]/;
