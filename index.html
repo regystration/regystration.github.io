@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-0zQzbw/9uTid7628zqB+4AYZycP1G2HxpEJWjp8nQtE='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-HuAKgyxsfG5he9rOfpyzGUlAjBHMZN1OFwa1YbPz25A='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -27741,7 +27741,7 @@ var fromBase64Url = (code) => Uint8Array.from(atob(code.replaceAll("-", "+").rep
 var packText = (t) => toBase64Url(deflateSync(strToU8(t), { level: 9, dictionary: DICTIONARY }));
 var encodeForm = (data) => packText(JSON.stringify(pack(data)));
 function decodeForm(code) {
-  const broken = new Error("連結不完整，請重新複製整個連結。");
+  const broken = new Error("鏈接不完整，請重新複製整個鏈接。");
   if (code.length > MAX_CODE)
     throw broken;
   let data;
@@ -27753,7 +27753,7 @@ function decodeForm(code) {
   if (!Array.isArray(data) || typeof data[0] !== "number")
     throw broken;
   if (data[0] > FORMAT)
-    throw new Error("這個連結是較新的版本做的，請更新後再打開。");
+    throw new Error("這個鏈接是較新的版本做的，請更新後再打開。");
   return unpack(data);
 }
 var formLink = (page, data) => `${page.replace(/#.*$/, "")}${MARK}${encodeForm(data)}`;
@@ -28656,23 +28656,23 @@ function codeButton(leave) {
 }
 var WHY = [
   [
-    "為什麼要傳連結，不能自動儲存嗎？",
+    "為什麼要傳鏈接，不能自動儲存嗎？",
     "自動儲存要有伺服器收你的資料，這個網頁故意沒有。所以要由你親手傳出去，就像交一張紙本報名表。"
   ],
   [
-    "連結裡面是什麼？",
-    "就是你填的內容，所以連結才那麼長。它只是壓縮，沒有加密：和傳 Excel 檔案一樣，誰拿到就看得到，請只傳給收報名表的人。"
+    "鏈接裡面是什麼？",
+    "就是你填的內容，所以鏈接才那麼長。它只是壓縮，沒有加密：和傳 Excel 檔案一樣，誰拿到就看得到，請只傳給收報名表的人。"
   ],
   ["怎麼確認網頁真的沒有上傳？", "現在打開飛航模式，照樣能填；要傳送時再關掉。"],
-  ["打開連結時，資料會不會跑到網上？", "不會。資料放在連結的 # 後面，瀏覽器不會把那一段傳給網站。"],
+  ["打開鏈接時，資料會不會跑到網上？", "不會。資料放在鏈接的 # 後面，瀏覽器不會把那一段傳給網站。"],
   [
     "網頁會記住我填的內容嗎？",
-    "不會，關掉就沒有了。還沒填完的話，按「複製連結」貼給自己，之後打開就可以接著填。"
+    "不會，關掉就沒有了。還沒填完的話，按「複製鏈接」貼給自己，之後打開就可以接著填。"
   ],
-  ["傳了以後要修改呢？", "在 WhatsApp 打開你傳過的連結，內容都還在，改好再傳一次就可以。"]
+  ["傳了以後要修改呢？", "在 WhatsApp 打開你傳過的鏈接，內容都還在，改好再傳一次就可以。"]
 ];
 var explainLink = () => {
-  const label = "為什麼要傳連結？";
+  const label = "為什麼要傳鏈接？";
   openModal({ label }, ({ close }) => [
     h("div", { class: "mhead" }, h("h3", {}, label)),
     h("div", { class: "mbody" }, ...WHY.flatMap(([question, answer]) => [h("h3", {}, question), h("p", {}, answer)])),
@@ -29065,7 +29065,7 @@ function show(cls, answers) {
     return [
       `${cls.name ? `【${cls.name}】` : ""}報名表`,
       `聯絡人：${filled.contact.name.trim()}，${filled.participants.length} 人`,
-      "（要修改的話，打開下面的連結，改好再傳一次）",
+      "（要修改的話，打開下面的鏈接，改好再傳一次）",
       formLink(location.href, { cls, answers: filled })
     ].join(`
 `);
@@ -29077,7 +29077,7 @@ function show(cls, answers) {
       unsent = false;
       result.replaceChildren(h("p", {}, `已複製。請到 WhatsApp 貼上，傳給 ${collector}。`));
     } catch {
-      const area = h("textarea", { rows: 5, readonly: true, "aria-label": "報名連結" });
+      const area = h("textarea", { rows: 5, readonly: true, "aria-label": "報名鏈接" });
       area.value = text;
       result.replaceChildren(h("p", {}, "請長按下面的文字，全選並複製："), area);
       area.select();
@@ -29090,7 +29090,7 @@ function show(cls, answers) {
     unsent = false;
     const { phone } = cls.collector;
     location.href = `whatsapp://send?${phone ? `phone=${phone}&` : ""}text=${encodeURIComponent(text)}`;
-    result.replaceChildren(h("p", {}, "WhatsApp 沒有打開的話，請按「複製連結」，再到 WhatsApp 貼上。"));
+    result.replaceChildren(h("p", {}, "WhatsApp 沒有打開的話，請按「複製鏈接」，再到 WhatsApp 貼上。"));
   };
   const contactBox = h("div", { class: "contact" });
   const drawContact = () => contactBox.replaceChildren(...CONTACT_FIELDS.map(({ key, label }) => {
@@ -29109,7 +29109,7 @@ function show(cls, answers) {
   }));
   drawContact();
   drawHistory();
-  root.replaceChildren(h("h1", {}, `${cls.name}報名表`), h("p", { class: "muted" }, [datesOf(cls), cls.place].filter(Boolean).join("　")), h("button", { type: "button", class: "link muted small privacy", onClick: explainLink }, icon("info"), "不會上傳資料"), h("section", {}, h("h2", {}, icon("phone"), "聯絡人"), contactBox), h("div", { class: "form-tools" }, guide, view), historyBar, ...LISTS.map((list) => sections[list].el), h("div", { class: "form-send" }, problems, result, later, iconButtonText("copy", "複製連結", () => {
+  root.replaceChildren(h("h1", {}, `${cls.name}報名表`), h("p", { class: "muted" }, [datesOf(cls), cls.place].filter(Boolean).join("　")), h("button", { type: "button", class: "link muted small privacy", onClick: explainLink }, icon("info"), "不會上傳資料"), h("section", {}, h("h2", {}, icon("phone"), "聯絡人"), contactBox), h("div", { class: "form-tools" }, guide, view), historyBar, ...LISTS.map((list) => sections[list].el), h("div", { class: "form-send" }, problems, result, later, iconButtonText("copy", "複製鏈接", () => {
     problems.textContent = "";
     copy(message());
   }), h("button", { type: "button", class: "primary send-whatsapp", onClick: send }, whatsappLogo(), h("span", {}, h("span", {}, "用 WhatsApp"), " ", h("span", {}, cls.collector.name ? `傳給 ${cls.collector.name}` : "傳送")))));
@@ -29119,7 +29119,7 @@ function show(cls, answers) {
 function start() {
   const [code] = codesIn(location.hash);
   if (!code) {
-    root.replaceChildren(h("h1", {}, "報名表"), h("p", {}, "請用主辦單位傳給你的連結打開。"));
+    root.replaceChildren(h("h1", {}, "報名表"), h("p", {}, "請用主辦單位傳給你的鏈接打開。"));
     return;
   }
   try {
