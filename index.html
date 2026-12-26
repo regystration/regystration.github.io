@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-F3IX/gUZRbIw3QxWvNM7ScszjxSxvwtk2IE9uFwvjB4='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-ri09zIa1/uto3yXNiJCl95evq1HNMt2u0M3vuRF2Ky0='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -25366,8 +25366,48 @@ function pinyin(word, options) {
   return middlewareType(list, options, word);
 }
 // src/syllables.ts
-var SURNAME_FIX = { 曾: "zeng", 區: "ou", 單: "shan" };
+var SURNAME_FIX = {
+  區: "ou",
+  單: "shan",
+  車: "che",
+  车: "che",
+  樂: "yue",
+  繆: "miao"
+};
+var LONG_SURNAMES = {
+  尉遲: ["yu", "chi"],
+  澹臺: ["tan", "tai"],
+  萬俟: ["mo", "qi"],
+  長孫: ["zhang", "sun"]
+};
+var SURNAME_OR_WORD = {
+  曾: "經经有是",
+  區: "域別分間隔內外塊",
+  区: "域别分间隔内外块",
+  單: "位獨人身號程數車據純床日桌張項親",
+  单: "位独人身号程数车据纯床日桌张项亲",
+  解: "釋释決决答說说散籤签除開开經经惑脫脱讀读",
+  仇: "恨人敵敌",
+  查: "詢询看經经核證证問问對对車车房找驗验閱阅",
+  朴: "素實实",
+  薄: "荷餅饼被片弱",
+  牟: "利",
+  於: "是此",
+  繆: "",
+  車: "",
+  车: ""
+};
+function surnameOrWord(chars) {
+  const [c = "", next] = chars;
+  if (c + next in LONG_SURNAMES)
+    return true;
+  const words = SURNAME_OR_WORD[c];
+  if (words === undefined)
+    return;
+  return !next || !words.includes(next);
+}
 var GIVEN_FIX = { 朝: "zhao", 㻢: "shi" };
+var NOT_YET = new Set(["不", "未", "何"]);
 var clean = (s) => s.replace(/[\s\u200B-\u200F\u2060\uFEFF]/g, "");
 var latin = (c) => /^[a-z]/.exec(c.normalize("NFD").toLowerCase())?.[0];
 function syllables(name) {
@@ -25375,10 +25415,15 @@ function syllables(name) {
   const py = pinyin(chars.join(""), {
     toneType: "none",
     type: "array",
-    surname: "head"
+    surname: surnameOrWord(chars) === false ? "off" : "head"
   });
+  const long = LONG_SURNAMES[chars.slice(0, 2).join("")];
   return chars.map((c, i) => {
-    const fix = i === 0 ? SURNAME_FIX[c] : GIVEN_FIX[c];
+    if (c === "曾")
+      return surnameOrWord(chars.slice(i)) && !NOT_YET.has(chars[i - 1] ?? "") ? "zeng" : "ceng";
+    if (long?.[i])
+      return long[i];
+    const fix = i ? GIVEN_FIX[c] : surnameOrWord(chars) === false ? undefined : SURNAME_FIX[c];
     return fix ?? latin(c) ?? (py[i] === c ? "?" : py[i] ?? "?");
   });
 }
@@ -25403,6 +25448,22 @@ function tonedOf(c, syllable, inText) {
   return all.find((t) => toneless(t) === syllable && t.length === syllable.length) ?? syllable;
 }
 var ALSO = { 長: ["zhang"], 大: ["da"] };
+var OR = { 覃: ["tan"] };
+function namesIn(text, chars) {
+  const out = [];
+  let end = 0;
+  for (const { c, from } of chars) {
+    const last = out.at(-1);
+    const word = (s) => /[\p{L}\p{N}]/u.test(s);
+    const spaced = /\s/.test(text.slice(end, from)) && (last?.length ?? 0) > 1;
+    if (last && !spaced && word(c) && word(last.at(-1)))
+      last.push(c);
+    else
+      out.push([c]);
+    end = from + c.length;
+  }
+  return out;
+}
 var cache = new Map;
 function charsOf(text) {
   const known = cache.get(text);
@@ -25415,7 +25476,9 @@ function charsOf(text) {
       chars.push({ c, from: at });
     at += c.length;
   }
-  const asName = syllables(text);
+  const names = namesIn(text, chars);
+  const asName = names.flatMap((name) => syllables(name.join("")));
+  const sure = names.flatMap((name) => name.map((c, i) => c === "曾" || !i && name.length > 1 && surnameOrWord(name) !== undefined));
   const plain = pinyin(chars.map((x) => x.c).join(""), { toneType: "none", type: "array" });
   const tones = pinyin(chars.map((x) => x.c).join(""), {
     type: "array",
@@ -25425,7 +25488,14 @@ function charsOf(text) {
   const out = chars.map(({ c, from }, i) => ({
     from,
     to: from + c.length,
-    readings: /\p{Script=Han}/u.test(c) ? [...new Set([...ALSO[c] ?? [], asName[i], plain[i]])].filter((s) => s !== undefined && /^[a-zü]+$/.test(s)).map((s) => reading(s, tonedOf(c, s, tones[i]))) : []
+    readings: /\p{Script=Han}/u.test(c) ? [
+      ...new Set([
+        ...ALSO[c] ?? [],
+        asName[i],
+        ...sure[i] ? [] : [plain[i]],
+        ...OR[c] ?? []
+      ])
+    ].filter((s) => s !== undefined && /^[a-zü]+$/.test(s)).map((s) => reading(s, tonedOf(c, s, tones[i]))) : []
   }));
   cache.set(text, out);
   return out;
