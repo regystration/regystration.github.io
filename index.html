@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-BNloLgxaQOoYdXMFntokoHf8BtOh79/eASYzyxN+jyk='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-0zQzbw/9uTid7628zqB+4AYZycP1G2HxpEJWjp8nQtE='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -26077,8 +26077,17 @@ function norm(s) {
 var MEMBER_TYPE = "班員";
 var SERVICE_TYPE = "服務";
 var DEFAULT_TYPES = [MEMBER_TYPE, SERVICE_TYPE];
-var NEW_CLASS_TYPES = [...DEFAULT_TYPES, "輔導", "帶班"];
+var LECTURER_NAMES = ["講員", "講師"];
+var NEW_CLASS_TYPES = [
+  ...DEFAULT_TYPES,
+  "輔導",
+  "帶班",
+  LECTURER_NAMES[0],
+  "經理"
+];
 var squeeze = (s) => s.replace(/\s/g, "");
+var isLecturerName = (name) => LECTURER_NAMES.some((n) => n === squeeze(name));
+var lecturerType = (list) => list.find(isLecturerName);
 var TYPE_SEP = "＋";
 var SPLIT = /[＋+、，,／/&＆]/;
 var typeParts = (type) => type.split(TYPE_SEP).filter(Boolean);
@@ -26098,8 +26107,9 @@ function canonicalType(text, known, blank = MEMBER_TYPE) {
   const key = squeeze(text);
   if (!key)
     return blank;
-  const one = (part) => known.find((k) => squeeze(k) === squeeze(part)) ?? part.trim();
-  const whole = known.find((k) => squeeze(k) === key);
+  const find = (part) => known.find((k) => squeeze(k) === squeeze(part)) ?? (isLecturerName(part) ? lecturerType(known) : undefined);
+  const one = (part) => find(part) ?? part.trim();
+  const whole = find(key);
   if (whole || !SPLIT.test(text))
     return whole ?? text.trim();
   return joinTypes(text.split(SPLIT).filter((t) => squeeze(t)).map(one), known);
