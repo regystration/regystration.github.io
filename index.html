@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-ri09zIa1/uto3yXNiJCl95evq1HNMt2u0M3vuRF2Ky0='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-ePIYwMh1pYTr+zNHhS3BVIQsYK/3BBhEfjg+GCG50p4='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -28647,7 +28647,7 @@ function openModal(opts, build) {
   const closers = [];
   let pressedOnBackdrop = false;
   const dialog = h("dialog", {
-    class: `modal${opts.wide ? " wide" : ""}${opts.full ? " full" : ""}${opts.item ? " item" : ""}${opts.column ? " column" : ""}`,
+    class: `modal${opts.wide ? " wide" : ""}${opts.full ? " full" : ""}${opts.item ? " item" : ""}${opts.column ? " column" : ""}${opts.drill ? " drill" : ""}`,
     "aria-label": opts.label,
     onCancel: (e) => (e.preventDefault(), dismiss()),
     onMouseDown: (e) => {
