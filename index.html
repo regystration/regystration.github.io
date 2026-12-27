@@ -5,7 +5,7 @@
     <!-- 'none' for everything but this script and the two font files: the browser itself refuses any upload -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-ePIYwMh1pYTr+zNHhS3BVIQsYK/3BBhEfjg+GCG50p4='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-SEkxrQre2xggyCSk2SyKvmhv1ZNKmjTXNw0Lpw8dPfY='; style-src 'unsafe-inline'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
@@ -1005,12 +1005,12 @@ var DoubleUnicodePrefixReg = /^[\uD800-\uDBFF]$/;
 var DoubleUnicodeSuffixReg = /^[\uDC00-\uDFFF]$/;
 var DoubleUnicodeReg = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
 var Probability;
-(function(Probability) {
-  Probability[Probability["Unknown"] = 1e-13] = "Unknown";
-  Probability[Probability["Rule"] = 1e-12] = "Rule";
-  Probability[Probability["DICT"] = 2e-8] = "DICT";
-  Probability[Probability["Surname"] = 1] = "Surname";
-  Probability[Probability["Custom"] = 1] = "Custom";
+(function(Probability2) {
+  Probability2[Probability2["Unknown"] = 0.0000000000001] = "Unknown";
+  Probability2[Probability2["Rule"] = 0.000000000001] = "Rule";
+  Probability2[Probability2["DICT"] = 0.00000002] = "DICT";
+  Probability2[Probability2["Surname"] = 1] = "Surname";
+  Probability2[Probability2["Custom"] = 1] = "Custom";
 })(Probability || (Probability = {}));
 var Priority = {
   Normal: 1,
@@ -1216,7 +1216,7 @@ var NumberDict = genNumberDict();
 var PatternNumberDict = Object.keys(NumberDict).map((key) => ({
   zh: key,
   pinyin: NumberDict[key],
-  probability: 1e-12,
+  probability: 0.000000000001,
   length: stringLength(key),
   priority: Priority.Normal,
   dict: Symbol("rule")
@@ -22586,7 +22586,7 @@ var DICT2 = {
 var Pattern2 = Object.keys(DICT2).map((key) => ({
   zh: key,
   pinyin: DICT2[key],
-  probability: 2e-8,
+  probability: 0.00000002,
   length: 2,
   priority: Priority.Normal,
   dict: Symbol("dict2")
@@ -22921,7 +22921,7 @@ var DICT3 = {
 var Pattern3 = Object.keys(DICT3).map((key) => ({
   zh: key,
   pinyin: DICT3[key],
-  probability: 2e-8,
+  probability: 0.00000002,
   length: 3,
   priority: Priority.Normal,
   dict: Symbol("dict3")
@@ -24526,7 +24526,7 @@ var DICT4 = {
 var Pattern4 = Object.keys(DICT4).map((key) => ({
   zh: key,
   pinyin: DICT4[key],
-  probability: 2e-8,
+  probability: 0.00000002,
   length: 4,
   priority: Priority.Normal,
   dict: Symbol("dict4")
@@ -24553,7 +24553,7 @@ var DICT5 = {
 var Pattern5 = Object.keys(DICT5).map((key) => ({
   zh: key,
   pinyin: DICT5[key],
-  probability: 2e-8,
+  probability: 0.00000002,
   length: 5,
   priority: Priority.Normal,
   dict: Symbol("dict5")
@@ -24583,8 +24583,8 @@ function getMaxProbability(a, b) {
   }
 }
 function checkDecimal(prob) {
-  if (prob.probability < 1e-300) {
-    prob.probability *= 1e300;
+  if (prob.probability < 0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001) {
+    prob.probability *= 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000;
     prob.decimal += 1;
   }
 }
@@ -24622,7 +24622,7 @@ function maxProbability(patterns, length) {
       pattern = patterns[--patternIndex];
     }
     const iDP = {
-      probability: 1e-13 * suffixDP.probability,
+      probability: 0.0000000000001 * suffixDP.probability,
       decimal: 0,
       nextIndex
     };
@@ -24718,10 +24718,10 @@ function reverseMaxMatch(patterns) {
 
 // node_modules/pinyin-pro/dist/esm/common/segmentit/index.mjs
 var TokenizationAlgorithm;
-(function(TokenizationAlgorithm) {
-  TokenizationAlgorithm[TokenizationAlgorithm["ReverseMaxMatch"] = 1] = "ReverseMaxMatch";
-  TokenizationAlgorithm[TokenizationAlgorithm["MaxProbability"] = 2] = "MaxProbability";
-  TokenizationAlgorithm[TokenizationAlgorithm["MinTokenization"] = 3] = "MinTokenization";
+(function(TokenizationAlgorithm2) {
+  TokenizationAlgorithm2[TokenizationAlgorithm2["ReverseMaxMatch"] = 1] = "ReverseMaxMatch";
+  TokenizationAlgorithm2[TokenizationAlgorithm2["MaxProbability"] = 2] = "MaxProbability";
+  TokenizationAlgorithm2[TokenizationAlgorithm2["MinTokenization"] = 3] = "MinTokenization";
 })(TokenizationAlgorithm || (TokenizationAlgorithm = {}));
 
 class TrieNode {
@@ -24848,7 +24848,7 @@ class AC {
         }
         let failNode = cur.fail;
         while (failNode !== null) {
-          const pattern = failNode.patterns.find((item) => {
+          const pattern2 = failNode.patterns.find((item) => {
             if (surname === "off") {
               return item.priority !== Priority.Surname;
             } else if (surname === "head") {
@@ -24857,8 +24857,8 @@ class AC {
               return true;
             }
           });
-          if (pattern) {
-            result.push(Object.assign(Object.assign({}, pattern), { index: i - pattern.length + 1 }));
+          if (pattern2) {
+            result.push(Object.assign(Object.assign({}, pattern2), { index: i - pattern2.length + 1 }));
           }
           failNode = failNode.fail;
         }
@@ -24909,12 +24909,12 @@ var getSingleWordPinyin = (char) => {
 };
 var getTraditionalWords = (word) => {
   const traditionalWords = [];
-  const traditionalDict = getTraditionalDict();
+  const traditionalDict2 = getTraditionalDict();
   for (let i = 0;i < word.length; i++) {
     const key = word[i];
     const code = key.charCodeAt(0);
-    if (traditionalDict[code]) {
-      traditionalWords[i] = traditionalDict[code];
+    if (traditionalDict2[code]) {
+      traditionalWords[i] = traditionalDict2[code];
     } else {
       traditionalWords[i] = key;
     }
@@ -25085,8 +25085,8 @@ var getPinyinWithNum = (pinyin, originPinyin) => {
 var getFirstLetter = (pinyin, isZh) => {
   const first_letter_arr = [];
   const pinyin_arr = pinyin.split(" ");
-  pinyin_arr.forEach((pinyin) => {
-    first_letter_arr.push(isZh ? pinyin[0] : pinyin);
+  pinyin_arr.forEach((pinyin2) => {
+    first_letter_arr.push(isZh ? pinyin2[0] : pinyin2);
   });
   return first_letter_arr.join(" ");
 };
@@ -25278,7 +25278,7 @@ var middlewareType = (list, options, word) => {
       const { head, body, tail } = getFinalPartsFromFinal(final);
       let polyphonic = [];
       if (pinyin !== "") {
-        polyphonic = [pinyin].concat(getAllPinyin(item.origin, options.surname).filter((item) => item !== pinyin));
+        polyphonic = [pinyin].concat(getAllPinyin(item.origin, options.surname).filter((item2) => item2 !== pinyin));
       }
       return {
         origin: item.origin,
@@ -25588,8 +25588,8 @@ function pinyinSpelling(text, word) {
   });
   return out;
 }
-function matchRanges(text, word, pinyin) {
-  const out = pinyin ? pinyinRanges(text, word) : [];
+function matchRanges(text, word, pinyin2) {
+  const out = pinyin2 ? pinyinRanges(text, word) : [];
   const lower = text.toLowerCase();
   for (let i = lower.indexOf(word);i >= 0; i = lower.indexOf(word, i + word.length))
     out.push([i, i + word.length]);
@@ -26002,7 +26002,7 @@ var SLOTS = {
   ]
 };
 var ETA_LABEL = { in: "預計到達時間", out: "離班時間" };
-var ETA_HOURS = Array.from({ length: 24 }, (_, h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
+var ETA_HOURS = Array.from({ length: 24 }, (_, h2) => `${h2 % 12 || 12} ${h2 < 12 ? "AM" : "PM"}`);
 function parseEta(text) {
   const t = text.trim();
   if (/^0(\.\d+)?$/.test(t)) {
@@ -26032,10 +26032,10 @@ function parseDate(text, options) {
   const full = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(t);
   if (full)
     return iso(+full[1], +full[2], +full[3]) || undefined;
-  const withYear = (m, d, year) => {
+  const withYear = (m, d, year2) => {
     const from = options[0] ?? new Date().toISOString().slice(0, 10);
     const y = Number(from.slice(0, 4));
-    const all = (year ? [year] : [y - 1, y, y + 1]).map((yy) => iso(yy, m, d)).filter(Boolean);
+    const all = (year2 ? [year2] : [y - 1, y, y + 1]).map((yy) => iso(yy, m, d)).filter(Boolean);
     const away = (x) => Math.abs(dayNumber(x) - dayNumber(from));
     return all.sort((a, b) => away(a) - away(b)).slice(0, 1);
   };
@@ -26620,17 +26620,17 @@ function cellGrid(o, start) {
     const item = offered?.items[i];
     if (!offered || !item)
       return;
-    const { from: start, to: end, whole } = offered;
-    editor.setRangeText(item.text, start, end, "end");
+    const { from: start2, to: end, whole } = offered;
+    editor.setRangeText(item.text, start2, end, "end");
     closeList();
     if (whole) {
       endEdit(true);
       focus();
     }
   };
-  function offer(start = false) {
+  function offer(start2 = false) {
     const e = from && editing ? o.editor(from) : null;
-    offered = e?.kind === "text" && e.suggest?.(editor.value, editor.selectionStart, start) || null;
+    offered = e?.kind === "text" && e.suggest?.(editor.value, editor.selectionStart, start2) || null;
     if (!offered?.items.length)
       return closeList();
     list.replaceChildren(...offered.items.map((item, i) => h("div", {
@@ -26663,13 +26663,13 @@ function cellGrid(o, start) {
     };
   }
   function pickOne(at, e) {
-    const select = h("select", { "aria-label": o.label(at) }, ...e.options.map((v) => h("option", { value: v.value }, v.text)));
-    select.value = e.value;
-    const picker = dropdown(select);
+    const select2 = h("select", { "aria-label": o.label(at) }, ...e.options.map((v) => h("option", { value: v.value }, v.text)));
+    select2.value = e.value;
+    const picker = dropdown(select2);
     const remove = overCell(picker);
     const close = () => void (remove() && focus());
-    select.onchange = () => {
-      const text = select.selectedOptions[0]?.value ?? "";
+    select2.onchange = () => {
+      const text = select2.selectedOptions[0]?.value ?? "";
       close();
       o.write(at, text);
       paint();
@@ -26783,7 +26783,7 @@ function cellGrid(o, start) {
     if (!from)
       return;
     const { rows, cols } = o.size();
-    const at = (n) => ({ row: Math.floor(n / cols), col: n % cols });
+    const at = (n2) => ({ row: Math.floor(n2 / cols), col: n2 % cols });
     let n = from.row * cols + from.col + by;
     const later = () => {
       const { row, col } = at(n);
@@ -27049,25 +27049,25 @@ var x;
 var i;
 var hMap = function(cd, mb, r) {
   var s = cd.length;
-  var i = 0;
+  var i2 = 0;
   var l = new u16(mb);
-  for (;i < s; ++i) {
-    if (cd[i])
-      ++l[cd[i] - 1];
+  for (;i2 < s; ++i2) {
+    if (cd[i2])
+      ++l[cd[i2] - 1];
   }
   var le = new u16(mb);
-  for (i = 1;i < mb; ++i) {
-    le[i] = le[i - 1] + l[i - 1] << 1;
+  for (i2 = 1;i2 < mb; ++i2) {
+    le[i2] = le[i2 - 1] + l[i2 - 1] << 1;
   }
   var co;
   if (r) {
     co = new u16(1 << mb);
     var rvb = 15 - mb;
-    for (i = 0;i < s; ++i) {
-      if (cd[i]) {
-        var sv = i << 4 | cd[i];
-        var r_1 = mb - cd[i];
-        var v = le[cd[i] - 1]++ << r_1;
+    for (i2 = 0;i2 < s; ++i2) {
+      if (cd[i2]) {
+        var sv = i2 << 4 | cd[i2];
+        var r_1 = mb - cd[i2];
+        var v = le[cd[i2] - 1]++ << r_1;
         for (var m = v | (1 << r_1) - 1;v <= m; ++v) {
           co[rev[v] >> rvb] = sv;
         }
@@ -27075,9 +27075,9 @@ var hMap = function(cd, mb, r) {
     }
   } else {
     co = new u16(s);
-    for (i = 0;i < s; ++i) {
-      if (cd[i]) {
-        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
+    for (i2 = 0;i2 < s; ++i2) {
+      if (cd[i2]) {
+        co[i2] = rev[le[cd[i2] - 1]++] >> 15 - cd[i2];
       }
     }
   }
@@ -27106,9 +27106,9 @@ var fdm = /* @__PURE__ */ hMap(fdt, 5, 0);
 var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
 var max = function(a) {
   var m = a[0];
-  for (var i = 1;i < a.length; ++i) {
-    if (a[i] > m)
-      m = a[i];
+  for (var i2 = 1;i2 < a.length; ++i2) {
+    if (a[i2] > m)
+      m = a[i2];
   }
   return m;
 };
@@ -27160,15 +27160,15 @@ var inflt = function(dat, st, buf, dict) {
   var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
   var noBuf = !buf, fst = st.i;
   var resize = noBuf || fst != 2;
-  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, { l: lm, d: dm, m: lbt, n: dbt } = st;
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
   if (!sl || final && !lm)
     return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
   if (noBuf)
     buf = new u8(sl * 3);
-  var cbuf = function(l) {
+  var cbuf = function(l2) {
     var bl = buf.length;
-    if (l > bl) {
-      var nbuf = new u8(Math.max(bl * 2, l));
+    if (l2 > bl) {
+      var nbuf = new u8(Math.max(bl * 2, l2));
       nbuf.set(buf);
       buf = nbuf;
     }
@@ -27198,28 +27198,28 @@ var inflt = function(dat, st, buf, dict) {
         pos += 14;
         var ldt = new u8(tl);
         var clt = new u8(19);
-        for (var i = 0;i < hcLen; ++i) {
-          clt[clim[i]] = bits(dat, pos + i * 3, 7);
+        for (var i2 = 0;i2 < hcLen; ++i2) {
+          clt[clim[i2]] = bits(dat, pos + i2 * 3, 7);
         }
         pos += hcLen * 3;
         var clb = max(clt), clbmsk = (1 << clb) - 1;
         var clm = hMap(clt, clb, 1);
-        for (var i = 0;i < tl; ) {
+        for (var i2 = 0;i2 < tl; ) {
           var r = clm[bits(dat, pos, clbmsk)];
           pos += r & 15;
           var s = r >> 4;
           if (s < 16) {
-            ldt[i++] = s;
+            ldt[i2++] = s;
           } else {
             var c = 0, n = 0;
             if (s == 16)
-              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i - 1];
+              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i2 - 1];
             else if (s == 17)
               n = 3 + bits(dat, pos, 7), pos += 3;
             else if (s == 18)
               n = 11 + bits(dat, pos, 127), pos += 7;
             while (n--)
-              ldt[i++] = c;
+              ldt[i2++] = c;
           }
         }
         var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
@@ -27257,8 +27257,8 @@ var inflt = function(dat, st, buf, dict) {
       } else {
         var add = sym - 254;
         if (sym > 264) {
-          var i = sym - 257, b = fleb[i];
-          add = bits(dat, pos, (1 << b) - 1) + fl[i];
+          var i2 = sym - 257, b = fleb[i2];
+          add = bits(dat, pos, (1 << b) - 1) + fl[i2];
           pos += b;
         }
         var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
@@ -27310,9 +27310,9 @@ var wbits16 = function(d, p, v) {
 };
 var hTree = function(d, mb) {
   var t = [];
-  for (var i = 0;i < d.length; ++i) {
-    if (d[i])
-      t.push({ s: i, f: d[i] });
+  for (var i2 = 0;i2 < d.length; ++i2) {
+    if (d[i2])
+      t.push({ s: i2, f: d[i2] });
   }
   var s = t.length;
   var t2 = t.slice();
@@ -27326,28 +27326,28 @@ var hTree = function(d, mb) {
     return a.f - b.f;
   });
   t.push({ s: -1, f: 25001 });
-  var l = t[0], r = t[1], i0 = 0, i1 = 1, i2 = 2;
+  var l = t[0], r = t[1], i0 = 0, i1 = 1, i22 = 2;
   t[0] = { s: -1, f: l.f + r.f, l, r };
   while (i1 != s - 1) {
-    l = t[t[i0].f < t[i2].f ? i0++ : i2++];
-    r = t[i0 != i1 && t[i0].f < t[i2].f ? i0++ : i2++];
+    l = t[t[i0].f < t[i22].f ? i0++ : i22++];
+    r = t[i0 != i1 && t[i0].f < t[i22].f ? i0++ : i22++];
     t[i1++] = { s: -1, f: l.f + r.f, l, r };
   }
   var maxSym = t2[0].s;
-  for (var i = 1;i < s; ++i) {
-    if (t2[i].s > maxSym)
-      maxSym = t2[i].s;
+  for (var i2 = 1;i2 < s; ++i2) {
+    if (t2[i2].s > maxSym)
+      maxSym = t2[i2].s;
   }
   var tr = new u16(maxSym + 1);
   var mbt = ln(t[i1 - 1], tr, 0);
   if (mbt > mb) {
-    var i = 0, dt = 0;
+    var i2 = 0, dt = 0;
     var lft = mbt - mb, cst = 1 << lft;
     t2.sort(function(a, b) {
       return tr[b.s] - tr[a.s] || a.f - b.f;
     });
-    for (;i < s; ++i) {
-      var i2_1 = t2[i].s;
+    for (;i2 < s; ++i2) {
+      var i2_1 = t2[i2].s;
       if (tr[i2_1] > mb) {
         dt += cst - (1 << mbt - tr[i2_1]);
         tr[i2_1] = mb;
@@ -27356,14 +27356,14 @@ var hTree = function(d, mb) {
     }
     dt >>= lft;
     while (dt > 0) {
-      var i2_2 = t2[i].s;
+      var i2_2 = t2[i2].s;
       if (tr[i2_2] < mb)
         dt -= 1 << mb - tr[i2_2]++ - 1;
       else
-        ++i;
+        ++i2;
     }
-    for (;i >= 0 && dt; --i) {
-      var i2_3 = t2[i].s;
+    for (;i2 >= 0 && dt; --i2) {
+      var i2_3 = t2[i2].s;
       if (tr[i2_3] == mb) {
         --tr[i2_3];
         ++dt;
@@ -27385,8 +27385,8 @@ var lc = function(c) {
   var w = function(v) {
     cl[cli++] = v;
   };
-  for (var i = 1;i <= s; ++i) {
-    if (c[i] == cln && i != s)
+  for (var i2 = 1;i2 <= s; ++i2) {
+    if (c[i2] == cln && i2 != s)
       ++cls;
     else {
       if (!cln && cls > 2) {
@@ -27406,15 +27406,15 @@ var lc = function(c) {
       while (cls--)
         w(cln);
       cls = 1;
-      cln = c[i];
+      cln = c[i2];
     }
   }
   return { c: cl.subarray(0, cli), n: s };
 };
 var clen = function(cf, cl) {
   var l = 0;
-  for (var i = 0;i < cl.length; ++i)
-    l += cf[i] * cl[i];
+  for (var i2 = 0;i2 < cl.length; ++i2)
+    l += cf[i2] * cl[i2];
   return l;
 };
 var wfblk = function(out, pos, dat) {
@@ -27424,23 +27424,23 @@ var wfblk = function(out, pos, dat) {
   out[o + 1] = s >> 8;
   out[o + 2] = out[o] ^ 255;
   out[o + 3] = out[o + 1] ^ 255;
-  for (var i = 0;i < s; ++i)
-    out[o + i + 4] = dat[i];
+  for (var i2 = 0;i2 < s; ++i2)
+    out[o + i2 + 4] = dat[i2];
   return (o + 4 + s) * 8;
 };
 var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
   wbits(out, p++, final);
   ++lf[256];
-  var _a = hTree(lf, 15), { t: dlt, l: mlb } = _a;
-  var _b = hTree(df, 15), { t: ddt, l: mdb } = _b;
-  var _c = lc(dlt), { c: lclt, n: nlc } = _c;
-  var _d = lc(ddt), { c: lcdt, n: ndc } = _d;
+  var _a2 = hTree(lf, 15), dlt = _a2.t, mlb = _a2.l;
+  var _b2 = hTree(df, 15), ddt = _b2.t, mdb = _b2.l;
+  var _c = lc(dlt), lclt = _c.c, nlc = _c.n;
+  var _d = lc(ddt), lcdt = _d.c, ndc = _d.n;
   var lcfreq = new u16(19);
-  for (var i = 0;i < lclt.length; ++i)
-    ++lcfreq[lclt[i] & 31];
-  for (var i = 0;i < lcdt.length; ++i)
-    ++lcfreq[lcdt[i] & 31];
-  var _e = hTree(lcfreq, 7), { t: lct, l: mlcb } = _e;
+  for (var i2 = 0;i2 < lclt.length; ++i2)
+    ++lcfreq[lclt[i2] & 31];
+  for (var i2 = 0;i2 < lcdt.length; ++i2)
+    ++lcfreq[lcdt[i2] & 31];
+  var _e = hTree(lcfreq, 7), lct = _e.t, mlcb = _e.l;
   var nlcc = 19;
   for (;nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
     ;
@@ -27458,24 +27458,24 @@ var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
     wbits(out, p + 5, ndc - 1);
     wbits(out, p + 10, nlcc - 4);
     p += 14;
-    for (var i = 0;i < nlcc; ++i)
-      wbits(out, p + 3 * i, lct[clim[i]]);
+    for (var i2 = 0;i2 < nlcc; ++i2)
+      wbits(out, p + 3 * i2, lct[clim[i2]]);
     p += 3 * nlcc;
     var lcts = [lclt, lcdt];
     for (var it = 0;it < 2; ++it) {
       var clct = lcts[it];
-      for (var i = 0;i < clct.length; ++i) {
-        var len = clct[i] & 31;
+      for (var i2 = 0;i2 < clct.length; ++i2) {
+        var len = clct[i2] & 31;
         wbits(out, p, llm[len]), p += lct[len];
         if (len > 15)
-          wbits(out, p, clct[i] >> 5 & 127), p += clct[i] >> 12;
+          wbits(out, p, clct[i2] >> 5 & 127), p += clct[i2] >> 12;
       }
     }
   } else {
     lm = flm, ll = flt, dm = fdm, dl = fdt;
   }
-  for (var i = 0;i < li; ++i) {
-    var sym = syms[i];
+  for (var i2 = 0;i2 < li; ++i2) {
+    var sym = syms[i2];
     if (sym > 255) {
       var len = sym >> 18 & 31;
       wbits16(out, p, lm[len + 257]), p += ll[len + 257];
@@ -27508,36 +27508,36 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
     var msk_1 = (1 << plvl) - 1;
     var prev = st.p || new u16(32768), head = st.h || new u16(msk_1 + 1);
     var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
-    var hsh = function(i) {
-      return (dat[i] ^ dat[i + 1] << bs1_1 ^ dat[i + 2] << bs2_1) & msk_1;
+    var hsh = function(i3) {
+      return (dat[i3] ^ dat[i3 + 1] << bs1_1 ^ dat[i3 + 2] << bs2_1) & msk_1;
     };
     var syms = new i32(25000);
     var lf = new u16(288), df = new u16(32);
-    var lc_1 = 0, eb = 0, i = st.i || 0, li = 0, bs = wi;
-    for (;i + 2 < s; ++i) {
-      var hv = hsh(i);
-      var imod = i & 32767, pimod = head[hv];
+    var lc_1 = 0, eb = 0, i2 = st.i || 0, li = 0, bs = wi;
+    for (;i2 + 2 < s; ++i2) {
+      var hv = hsh(i2);
+      var imod = i2 & 32767, pimod = head[hv];
       prev[imod] = pimod;
       head[hv] = imod;
-      if (wi <= i) {
-        var rem = s - i;
+      if (wi <= i2) {
+        var rem = s - i2;
         if ((lc_1 > 7000 || li > 24576) && (rem > 423 || !lst)) {
-          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i - bs, pos);
-          li = lc_1 = eb = 0, bs = i;
+          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i2 - bs, pos);
+          li = lc_1 = eb = 0, bs = i2;
           for (var j = 0;j < 286; ++j)
             lf[j] = 0;
           for (var j = 0;j < 30; ++j)
             df[j] = 0;
         }
         var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
-        if (rem > 2 && hv == hsh(i - dif)) {
+        if (rem > 2 && hv == hsh(i2 - dif)) {
           var maxn = Math.min(n, rem) - 1;
-          var maxd = Math.min(32767, i);
+          var maxd = Math.min(32767, i2);
           var ml = Math.min(258, rem);
           while (dif <= maxd && --ch_1 && imod != pimod) {
-            if (dat[i + l] == dat[i + l - dif]) {
+            if (dat[i2 + l] == dat[i2 + l - dif]) {
               var nl = 0;
-              for (;nl < ml && dat[i + nl] == dat[i + nl - dif]; ++nl)
+              for (;nl < ml && dat[i2 + nl] == dat[i2 + nl - dif]; ++nl)
                 ;
               if (nl > l) {
                 l = nl, d = dif;
@@ -27546,7 +27546,7 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
                 var mmd = Math.min(dif, nl - 2);
                 var md = 0;
                 for (var j = 0;j < mmd; ++j) {
-                  var ti = i - dif + j & 32767;
+                  var ti = i2 - dif + j & 32767;
                   var pti = prev[ti];
                   var cd = ti - pti & 32767;
                   if (cd > md)
@@ -27564,33 +27564,33 @@ var dflt = function(dat, lvl, plvl, pre, post, st) {
           eb += fleb[lin] + fdeb[din];
           ++lf[257 + lin];
           ++df[din];
-          wi = i + l;
+          wi = i2 + l;
           ++lc_1;
         } else {
-          syms[li++] = dat[i];
-          ++lf[dat[i]];
+          syms[li++] = dat[i2];
+          ++lf[dat[i2]];
         }
       }
     }
-    for (i = Math.max(i, wi);i < s; ++i) {
-      syms[li++] = dat[i];
-      ++lf[dat[i]];
+    for (i2 = Math.max(i2, wi);i2 < s; ++i2) {
+      syms[li++] = dat[i2];
+      ++lf[dat[i2]];
     }
-    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i - bs, pos);
+    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i2 - bs, pos);
     if (!lst) {
       st.r = pos & 7 | w[pos / 8 | 0] << 3;
       pos -= 7;
-      st.h = head, st.p = prev, st.i = i;
+      st.h = head, st.p = prev, st.i = i2;
     }
   } else {
     var z = Math.max(s, wi + lst);
-    for (var i = wi;i < z; i += 65535) {
-      var e = i + 65535;
+    for (var i2 = wi;i2 < z; i2 += 65535) {
+      var e = i2 + 65535;
       if (e >= s) {
         w[pos / 8 | 0] = lst;
         e = s;
       }
-      pos = wfblk(w, pos + 1, dat.subarray(i, e));
+      pos = wfblk(w, pos + 1, dat.subarray(i2, e));
     }
     st.i = s;
   }
@@ -27624,26 +27624,26 @@ try {
   tds = 1;
 } catch (e) {}
 var dutf8 = function(d) {
-  for (var r = "", i = 0;; ) {
-    var c = d[i++];
+  for (var r = "", i2 = 0;; ) {
+    var c = d[i2++];
     var eb = (c > 127) + (c > 223) + (c > 239);
-    if (i + eb > d.length)
-      return { s: r, r: slc(d, i - 1) };
+    if (i2 + eb > d.length)
+      return { s: r, r: slc(d, i2 - 1) };
     if (!eb)
       r += String.fromCharCode(c);
     else if (eb == 3) {
-      c = ((c & 15) << 18 | (d[i++] & 63) << 12 | (d[i++] & 63) << 6 | d[i++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
+      c = ((c & 15) << 18 | (d[i2++] & 63) << 12 | (d[i2++] & 63) << 6 | d[i2++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
     } else if (eb & 1)
-      r += String.fromCharCode((c & 31) << 6 | d[i++] & 63);
+      r += String.fromCharCode((c & 31) << 6 | d[i2++] & 63);
     else
-      r += String.fromCharCode((c & 15) << 12 | (d[i++] & 63) << 6 | d[i++] & 63);
+      r += String.fromCharCode((c & 15) << 12 | (d[i2++] & 63) << 6 | d[i2++] & 63);
   }
 };
 function strToU8(str, latin1) {
   if (latin1) {
     var ar_1 = new u8(str.length);
-    for (var i = 0;i < str.length; ++i)
-      ar_1[i] = str.charCodeAt(i);
+    for (var i2 = 0;i2 < str.length; ++i2)
+      ar_1[i2] = str.charCodeAt(i2);
     return ar_1;
   }
   if (te)
@@ -27654,19 +27654,19 @@ function strToU8(str, latin1) {
   var w = function(v) {
     ar[ai++] = v;
   };
-  for (var i = 0;i < l; ++i) {
+  for (var i2 = 0;i2 < l; ++i2) {
     if (ai + 5 > ar.length) {
-      var n = new u8(ai + 8 + (l - i << 1));
+      var n = new u8(ai + 8 + (l - i2 << 1));
       n.set(ar);
       ar = n;
     }
-    var c = str.charCodeAt(i);
+    var c = str.charCodeAt(i2);
     if (c < 128 || latin1)
       w(c);
     else if (c < 2048)
       w(192 | c >> 6), w(128 | c & 63);
     else if (c > 55295 && c < 57344)
-      c = 65536 + ((c & 1023) << 10) | str.charCodeAt(++i) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
+      c = 65536 + ((c & 1023) << 10) | str.charCodeAt(++i2) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
     else
       w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
   }
@@ -27675,13 +27675,13 @@ function strToU8(str, latin1) {
 function strFromU8(dat, latin1) {
   if (latin1) {
     var r = "";
-    for (var i = 0;i < dat.length; i += 16384)
-      r += String.fromCharCode.apply(null, dat.subarray(i, i + 16384));
+    for (var i2 = 0;i2 < dat.length; i2 += 16384)
+      r += String.fromCharCode.apply(null, dat.subarray(i2, i2 + 16384));
     return r;
   } else if (td) {
     return td.decode(dat);
   } else {
-    var _a = dutf8(dat), { s, r } = _a;
+    var _a2 = dutf8(dat), s = _a2.s, r = _a2.r;
     if (r.length)
       err(8);
     return s;
@@ -27742,14 +27742,14 @@ var pack = ({ cls, answers }) => [
 ];
 var text = (v) => typeof v === "string" ? v : "";
 var list = (v) => Array.isArray(v) ? v : [];
-var texts = (v) => list(v).filter((x) => typeof x === "string");
+var texts = (v) => list(v).filter((x2) => typeof x2 === "string");
 function unpackFlag(v) {
   if (typeof v === "number") {
     const usual = DEFAULT_FLAGS.find((d) => d.key === STARTING[v]);
     if (!usual)
       return [];
-    const { key, sheet, label, kind, choices } = usual;
-    return [{ key, sheet, label, kind, choices }];
+    const { key: key2, sheet: sheet2, label: label2, kind: kind2, choices: choices2 } = usual;
+    return [{ key: key2, sheet: sheet2, label: label2, kind: kind2, choices: choices2 }];
   }
   const [key, sheet, label, kind, choices] = list(v);
   if (!text(key) || !text(label))
@@ -27770,7 +27770,7 @@ function unpackRows(v, cls, l) {
   const n = typeof count === "number" ? Math.min(Math.max(0, Math.floor(count)), MAX_ROWS) : 0;
   const rows = Array.from({ length: n }, () => ({}));
   const ticks = new Set(cls.flags.filter((f) => f.kind === "bool").map((f) => f.key));
-  packedKeys(cls, l).forEach((key, i) => text(columns[i]).split("\t").slice(0, n).forEach((cell, at) => {
+  packedKeys(cls, l).forEach((key, i2) => text(columns[i2]).split("\t").slice(0, n).forEach((cell, at) => {
     if (cell)
       rows[at][key] = ticks.has(key) ? true : cell;
   }));
@@ -27794,8 +27794,8 @@ function unpack(v) {
   if (!rest.length)
     return { cls };
   const [at, contact, participants, arrivals, departures, others] = rest;
-  const names = (i) => text(list(others)[i]).split("\t", MAX_ROWS).filter(Boolean);
-  const [who, phone, tutor, life] = list(contact).map((x) => text(x).trim());
+  const names = (i2) => text(list(others)[i2]).split("\t", MAX_ROWS).filter(Boolean);
+  const [who, phone, tutor, life] = list(contact).map((x2) => text(x2).trim());
   return {
     cls,
     answers: {
@@ -27834,7 +27834,7 @@ var codesIn = (t) => [
 ];
 function formColumns(cls) {
   const cols = withoutQiudao(columnsOf(cls.flags.map((f) => ({ ...f, removed: false, aliases: [], ...NO_OPTIONS })), cls.days), cls.noQiudao);
-  const shown = (c) => c.filter((x) => !x.appOnly);
+  const shown = (c) => c.filter((x2) => !x2.appOnly);
   return {
     participants: cols.participants,
     arrivals: shown(cols.arrivals),
@@ -27870,15 +27870,15 @@ function multiselect(opts) {
   const key = opts.key ?? ((v) => v);
   let value = [...opts.value];
   let query = opts.query ?? "";
-  const has = (v) => value.some((x) => key(x) === key(v));
-  const text = h("span", { class: "dd-label" });
+  const has = (v) => value.some((x2) => key(x2) === key(v));
+  const text2 = h("span", { class: "dd-label" });
   const button = h("button", {
     type: "button",
     class: "dd-button",
     "aria-haspopup": "listbox",
     "aria-expanded": "false",
     "aria-label": opts.label
-  }, ...opts.face ? [] : [text, h("span", { class: "dd-caret", "aria-hidden": "true" }, "▾")]);
+  }, ...opts.face ? [] : [text2, h("span", { class: "dd-caret", "aria-hidden": "true" }, "▾")]);
   const filter = h("input", {
     type: "search",
     class: "ms-filter",
@@ -27892,44 +27892,44 @@ function multiselect(opts) {
     "aria-label": `${opts.label} 選項`
   });
   const hint = h("div", { class: "ms-hint" });
-  const list = h("div", { class: "dd-list ms-list" }, searchField(filter), hint, options);
+  const list2 = h("div", { class: "dd-list ms-list" }, searchField(filter), hint, options);
   const wrap = h("div", { class: "dd ms" }, button);
   const paint = () => {
     if (opts.face) {
       button.replaceChildren(opts.face([...value]));
       return;
     }
-    text.textContent = value.join(opts.separator) || "（未選）";
-    text.classList.toggle("dd-placeholder", !value.length);
+    text2.textContent = value.join(opts.separator) || "（未選）";
+    text2.classList.toggle("dd-placeholder", !value.length);
   };
   paint();
   let shown = [];
   let items = [];
   const toggled = (v) => {
     if (has(v))
-      return value.filter((x) => key(x) !== key(v));
+      return value.filter((x2) => key(x2) !== key(v));
     const rivals = opts.rivals?.(v) ?? [];
-    return [...value.filter((x) => !rivals.includes(x)), v];
+    return [...value.filter((x2) => !rivals.includes(x2)), v];
   };
-  const attempt = (i) => {
-    const item = items[i];
+  const attempt = (i2) => {
+    const item = items[i2];
     opts.onTry?.(item?.value ? toggled(item.value) : null);
   };
   let active = -1;
-  const mark = (i, scroll = true) => {
-    active = i;
-    items.forEach(({ el }, j) => el.classList.toggle("dd-active", j === i));
+  const mark = (i2, scroll = true) => {
+    active = i2;
+    items.forEach(({ el }, j) => el.classList.toggle("dd-active", j === i2));
     if (scroll)
-      items[i]?.el.scrollIntoView({ block: "nearest" });
+      items[i2]?.el.scrollIntoView({ block: "nearest" });
   };
-  const point = (i) => {
-    if (i === active)
+  const point = (i2) => {
+    if (i2 === active)
       return;
-    mark(i, false);
-    attempt(i);
+    mark(i2, false);
+    attempt(i2);
   };
-  const toggle = (i) => {
-    const item = items[i];
+  const toggle = (i2) => {
+    const item = items[i2];
     if (!item)
       return;
     if (opts.once) {
@@ -27946,8 +27946,8 @@ function multiselect(opts) {
       return opts.onChange([...value]);
     }
     value = toggled(item.value);
-    for (const x of items)
-      x.el.setAttribute("aria-selected", String(has(x.value)));
+    for (const x2 of items)
+      x2.el.setAttribute("aria-selected", String(has(x2.value)));
     paint();
     opts.onChange([...value]);
     if (isOpen() && button.isConnected)
@@ -27959,20 +27959,20 @@ function multiselect(opts) {
   };
   const draw = () => {
     items = [];
-    const rows = shown.flatMap(({ title, options }) => {
-      const found = options.filter((v) => opts.matches(v, filter.value));
-      if (!found.length)
+    const rows = shown.flatMap(({ title, options: options2 }) => {
+      const found2 = options2.filter((v) => opts.matches(v, filter.value));
+      if (!found2.length)
         return [];
       return [
         h("div", { class: "ms-title", role: "presentation" }, title),
-        ...found.map((v) => {
-          const i = items.length;
+        ...found2.map((v) => {
+          const i2 = items.length;
           const el = h("div", {
             role: "option",
             class: "dd-item ms-item",
             "aria-selected": String(has(v)),
-            onClick: () => toggle(i),
-            onMousemove: () => point(i)
+            onClick: () => toggle(i2),
+            onMousemove: () => point(i2)
           }, h("span", { class: "ms-tick", "aria-hidden": "true" }), ...itemText(v));
           items.push({ el, value: v });
           return el;
@@ -27980,15 +27980,15 @@ function multiselect(opts) {
       ];
     });
     const found = items.length;
-    for (const { text, add, value: made } of opts.more?.(filter.value.trim()) ?? []) {
-      const i = items.length;
+    for (const { text: text3, add, value: made } of opts.more?.(filter.value.trim()) ?? []) {
+      const i2 = items.length;
       const el = h("div", {
         role: "option",
         class: "dd-item ms-item ms-more",
         "aria-selected": "false",
-        onClick: () => toggle(i),
-        onMousemove: () => point(i)
-      }, icon("plus"), text);
+        onClick: () => toggle(i2),
+        onMousemove: () => point(i2)
+      }, icon("plus"), text3);
       items.push({ el, value: made ?? "", add });
       rows.push(el);
     }
@@ -27996,7 +27996,7 @@ function multiselect(opts) {
     mark(found ? 0 : -1);
     options.scrollTop = 0;
     if (opts.start) {
-      const values = items.map((x) => x.value);
+      const values = items.map((x2) => x2.value);
       mark(opts.start(filter.value.trim(), values));
     }
     if (filter.value)
@@ -28010,7 +28010,7 @@ function multiselect(opts) {
       return;
     wrap.classList.remove("dd-open");
     button.setAttribute("aria-expanded", "false");
-    list.remove();
+    list2.remove();
     document.removeEventListener("pointerdown", outside, true);
     window.removeEventListener("resize", close);
     document.removeEventListener("scroll", onScroll, true);
@@ -28027,7 +28027,7 @@ function multiselect(opts) {
       leave();
   };
   const onScroll = (ev) => {
-    if (ev.target instanceof Node && list.contains(ev.target))
+    if (ev.target instanceof Node && list2.contains(ev.target))
       return;
     if (inWindow(button))
       place();
@@ -28037,8 +28037,8 @@ function multiselect(opts) {
   let minWidth = 0;
   const place = () => {
     alignPinyin(options);
-    placeList(list, button);
-    list.style.minWidth = `${minWidth = Math.max(minWidth, list.offsetWidth)}px`;
+    placeList(list2, button);
+    list2.style.minWidth = `${minWidth = Math.max(minWidth, list2.offsetWidth)}px`;
   };
   const grouped = () => {
     const groups = opts.groups();
@@ -28054,7 +28054,7 @@ function multiselect(opts) {
     query = "";
     hint.textContent = pinyinHint(shown.flatMap((g) => g.options), opts.matches);
     draw();
-    wrap.append(list);
+    wrap.append(list2);
     wrap.classList.add("dd-open");
     button.setAttribute("aria-expanded", "true");
     minWidth = 0;
@@ -28108,7 +28108,7 @@ function multiselect(opts) {
 }
 
 // src/form-ui.ts
-var iconButtonText = (name, text, onClick, props = {}) => h("button", { type: "button", onClick, ...props }, icon(name), text);
+var iconButtonText = (name, text2, onClick, props = {}) => h("button", { type: "button", onClick, ...props }, icon(name), text2);
 function passengerPicker(o) {
   return multiselect({
     label: o.label,
@@ -28121,7 +28121,7 @@ function passengerPicker(o) {
     query: o.query ?? "",
     nothing: "名單裡沒有，請先把這個人加到名單。",
     separator: PASSENGER_SEPARATOR,
-    onChange: (list) => o.onChange(list.join(PASSENGER_SEPARATOR)),
+    onChange: (list2) => o.onChange(list2.join(PASSENGER_SEPARATOR)),
     ...o.onClose ? { onClose: o.onClose } : {}
   });
 }
@@ -28161,14 +28161,14 @@ function formGrid(o) {
     }, icon("trash")) : null), ...cols.map((c, col) => h("td", { role: "gridcell", class: c.bool ? "c" : c.width >= LONG ? "long" : "" }, textOf(row, col)))))));
     grid?.paint();
   }
-  const paintCells = (a, active) => [...table.tBodies[0]?.rows ?? []].forEach((tr, row) => [...tr.cells].forEach((cell, i) => {
-    if (!i)
+  const paintCells = (a, active) => [...table.tBodies[0]?.rows ?? []].forEach((tr, row) => [...tr.cells].forEach((cell, i2) => {
+    if (!i2)
       return;
-    const on = !!a && row >= a.top && row <= a.bottom && i - 1 >= a.left && i - 1 <= a.right;
+    const on = !!a && row >= a.top && row <= a.bottom && i2 - 1 >= a.left && i2 - 1 <= a.right;
     cell.classList.toggle("on", on);
-    cell.classList.toggle("lacking", o.lacking(row, cols[i - 1].key));
+    cell.classList.toggle("lacking", o.lacking(row, cols[i2 - 1].key));
     cell.setAttribute("aria-selected", String(on));
-    cell.classList.toggle("active", row === active?.row && i - 1 === active.col);
+    cell.classList.toggle("active", row === active?.row && i2 - 1 === active.col);
   }));
   const editorOf = ({ row, col }) => {
     const c = cols[col];
@@ -28216,10 +28216,10 @@ function formGrid(o) {
     text: ({ row, col }) => textOf(row, col),
     editor: editorOf,
     paint: paintCells,
-    write: ({ row, col }, text) => {
+    write: ({ row, col }, text2) => {
       const c = cols[col];
       const before = String(rows[row]?.[c.key] ?? "");
-      const read = readCell(c, text, o.types, { names: o.names(), before });
+      const read = readCell(c, text2, o.types, { names: o.names(), before });
       if ("error" in read)
         o.note(`第 ${numberOf(row)} 列：${read.error}`);
       else {
@@ -28248,11 +28248,11 @@ function formGrid(o) {
       o.note("");
       draw();
     },
-    paste: (a, texts) => {
+    paste: (a, texts2) => {
       let done = { rows: 0, columns: 0, errors: [] };
       change(() => {
         const at = { row: a.top, col: a.left };
-        done = pasteTable(rows, cols, texts, at, o.types, o.names, o.blank, numberOf);
+        done = pasteTable(rows, cols, texts2, at, o.types, o.names, o.blank, numberOf);
       });
       o.note(done.errors.length ? [`有 ${done.errors.length} 格沒有完整貼上：`, ...done.errors.slice(0, 10)].join(`
 `) : "");
@@ -28362,14 +28362,14 @@ function riderGaps(groups, all = groups) {
       ["in", g.arrivals],
       ["out", g.departures]
     ]) {
-      const riding = new Set(guests.flatMap((x) => x.id === g.id ? [] : x[direction]));
+      const riding = new Set(guests.flatMap((x2) => x2.id === g.id ? [] : x2[direction]));
       let counted = false;
       for (const t of trips) {
         riding.add(cleanName(t.driver));
-        const { names, qian, kun } = splitPassengers(t.passengers);
+        const { names: names2, qian, kun } = splitPassengers(t.passengers);
         if (qian + kun)
           counted = true;
-        for (const n of names)
+        for (const n of names2)
           riding.add(cleanName(n));
       }
       if (counted)
@@ -28407,7 +28407,7 @@ ${name}`;
         trips: []
       };
       found.set(key, u);
-      if (!u.trips.some((x) => x.direction === direction && x.date === t.date && x.slot === t.slot && x.driver === t.driver))
+      if (!u.trips.some((x2) => x2.direction === direction && x2.date === t.date && x2.slot === t.slot && x2.driver === t.driver))
         u.trips.push({
           direction,
           date: t.date,
@@ -28431,10 +28431,10 @@ var textOf = (row, key) => {
   return typeof v === "string" ? v.trim() : "";
 };
 function formGaps(answers, labels) {
-  const cell = (list, index, who, key) => ({
-    list,
+  const cell = (list2, index, who, key) => ({
+    list: list2,
     cell: { index, key },
-    text: `${who}：${labels(list, key)}`,
+    text: `${who}：${labels(list2, key)}`,
     kind: "cell"
   });
   const people = answers.participants.flatMap((row, index) => {
@@ -28487,11 +28487,11 @@ function formGaps(answers, labels) {
   const listOf = (d) => d === "in" ? "arrivals" : "departures";
   const way = (d) => d === "in" ? "入班" : "離班";
   const trips = tripGaps([group]).flatMap((t) => {
-    const list = listOf(t.direction);
-    if (isBlankRow(answers[list][t.index]))
+    const list2 = listOf(t.direction);
+    if (isBlankRow(answers[list2][t.index]))
       return [];
     const who = t.driver ? `${way(t.direction)} ${t.driver}` : `${way(t.direction)}第 ${t.index + 1} 輛車`;
-    return t.missing.map((label) => cell(list, t.index, who, TRIP_KEYS[label]));
+    return t.missing.map((label) => cell(list2, t.index, who, TRIP_KEYS[label]));
   });
   const { others } = answers;
   const shown = shownIn(group);
@@ -28511,7 +28511,7 @@ function formGaps(answers, labels) {
     }))
   ];
 }
-var whoOf = (text) => text.split("：")[0];
+var whoOf = (text2) => text2.split("：")[0];
 function groupGaps(gaps) {
   const groups = new Map;
   for (const g of gaps) {
@@ -28571,8 +28571,8 @@ class FormHistory {
 }
 
 // src/gap-badge.ts
-var gapItems = (gaps, goTo) => h("ul", {}, ...groupGaps(gaps).map(([what, same]) => h("li", {}, h("span", { class: "gap-what" }, `${what}：`), ...same.flatMap((g, i) => [
-  ...i ? ["、"] : [],
+var gapItems = (gaps, goTo) => h("ul", {}, ...groupGaps(gaps).map(([what, same]) => h("li", {}, h("span", { class: "gap-what" }, `${what}：`), ...same.flatMap((g, i2) => [
+  ...i2 ? ["、"] : [],
   h("button", { type: "button", class: "link", "aria-label": g.text, onClick: () => goTo(g) }, whoOf(g.text))
 ]))));
 function gapBadge(goTo) {
@@ -28700,7 +28700,7 @@ var emptyAnswers = () => ({
   departures: []
 });
 function datesOf({ days }) {
-  const [first, last] = [days[0], days.at(-1)].map((d) => d?.split("-").map(Number));
+  const [first, last] = [days[0], days.at(-1)].map((d3) => d3?.split("-").map(Number));
   if (!first || !last)
     return "";
   const [y, m, d] = first;
@@ -28753,8 +28753,8 @@ var explainLink = () => {
 };
 function show(cls, answers) {
   const cols = formColumns(cls);
-  for (const list of LISTS)
-    answers[list] = answers[list].map((r) => fitRow(r, cols[list]));
+  for (const list2 of LISTS)
+    answers[list2] = answers[list2].map((r) => fitRow(r, cols[list2]));
   let asGrid = matchMedia("(min-width: 700px)").matches;
   let unsent = false;
   window.onbeforeunload = (e) => {
@@ -28767,7 +28767,7 @@ function show(cls, answers) {
     return last ? { date: last } : {};
   };
   let back = readBack(answers.arrivals, answers.departures, backKeys) ?? (answers.arrivals.length || answers.departures.length ? null : leaving());
-  const filledRows = (list) => answers[list].filter((r) => !isBlankRow(r));
+  const filledRows = (list2) => answers[list2].filter((r) => !isBlankRow(r));
   const stateNow = () => {
     const { contact, participants, arrivals, departures } = answers;
     const state = { contact, participants, arrivals, departures, back };
@@ -28790,8 +28790,8 @@ function show(cls, answers) {
       return;
     const state = JSON.parse(saved);
     Object.assign(answers.contact, state.contact);
-    for (const list of LISTS)
-      answers[list] = state[list];
+    for (const list2 of LISTS)
+      answers[list2] = state[list2];
     back = state.back;
     answers.at = Date.now();
     unsent = true;
@@ -28799,8 +28799,8 @@ function show(cls, answers) {
     hideToast();
     drawContact();
     drawHistory();
-    for (const list of LISTS)
-      sections[list].redraw();
+    for (const list2 of LISTS)
+      sections[list2].redraw();
     drawGaps();
   };
   const undo = () => restore(history.undo());
@@ -28819,12 +28819,12 @@ function show(cls, answers) {
     else
       undo();
   };
-  const blankOf = (list) => () => list === "participants" && cls.types.includes(MEMBER_TYPE) ? { type: MEMBER_TYPE } : {};
-  const freshOf = (list) => () => {
-    const row = blankOf(list)();
-    if (list !== "participants")
+  const blankOf = (list2) => () => list2 === "participants" && cls.types.includes(MEMBER_TYPE) ? { type: MEMBER_TYPE } : {};
+  const freshOf = (list2) => () => {
+    const row = blankOf(list2)();
+    if (list2 !== "participants")
       return row;
-    const before = filledRows(list).at(-1);
+    const before = filledRows(list2).at(-1);
     const tutor = before?.tutor ?? answers.contact.tutor.trim();
     if (tutor)
       row.tutor = tutor;
@@ -28887,34 +28887,34 @@ function show(cls, answers) {
     input.value = value;
     return h("label", { class: "field" }, label, input, error);
   }
-  const titleOf = (list, row, i) => {
+  const titleOf = (list2, row, i2) => {
     const get = (key) => {
-      const c = cols[list].find((x) => x.key === key);
+      const c = cols[list2].find((x2) => x2.key === key);
       return c ? formValue(c, row[key]) : "";
     };
-    const parts = list === "participants" ? [get("name") || "（沒有姓名）", get("gender")] : [get("driver") || "（沒有司機名字）", get("date")];
-    return `${i + 1}. ${parts.filter(Boolean).join("　")}`;
+    const parts = list2 === "participants" ? [get("name") || "（沒有姓名）", get("gender")] : [get("driver") || "（沒有司機名字）", get("date")];
+    return `${i2 + 1}. ${parts.filter(Boolean).join("　")}`;
   };
-  function cardsOf(list, draw, opened, open = new Set) {
-    return h("div", { "data-list": list }, ...answers[list].map((row, i) => {
-      const title = h("span", {}, titleOf(list, row, i));
-      const update = () => title.textContent = titleOf(list, row, i);
-      return h("details", { class: "card", open: row === opened || open.has(i) }, h("summary", {}, title, h("span", { class: "gap-note small" })), h("div", { class: "fields" }, ...cols[list].map((c) => {
+  function cardsOf(list2, draw, opened, open = new Set) {
+    return h("div", { "data-list": list2 }, ...answers[list2].map((row, i2) => {
+      const title = h("span", {}, titleOf(list2, row, i2));
+      const update = () => title.textContent = titleOf(list2, row, i2);
+      return h("details", { class: "card", open: row === opened || open.has(i2) }, h("summary", {}, title, h("span", { class: "gap-note small" })), h("div", { class: "fields" }, ...cols[list2].map((c) => {
         const field = control(c, row, update);
         field.dataset.field = c.key;
         return field;
       }), iconButtonText("trash", "刪除", () => {
-        answers[list].splice(i, 1);
+        answers[list2].splice(i2, 1);
         changed();
         draw();
-        showUndoButtonToast(`已刪除「${titleOf(list, row, i)}」`, undo);
+        showUndoButtonToast(`已刪除「${titleOf(list2, row, i2)}」`, undo);
       })));
     }));
   }
   let gaps = [];
   const guide = h("div", {});
   const later = h("p", { class: "small gap-note" });
-  const labelOf = (list, key) => cols[list].find((c) => c.key === key)?.label ?? key;
+  const labelOf = (list2, key) => cols[list2].find((c) => c.key === key)?.label ?? key;
   const drawGaps = () => {
     gaps = formGaps(answers, labelOf).flatMap((g) => {
       if (!back || g.list !== "departures")
@@ -28927,26 +28927,26 @@ function show(cls, answers) {
       h("details", { class: "card gap-list", open: was ?? gaps.length <= 5 }, h("summary", {}, `還有 ${gaps.length} 項沒填`), gapItems(gaps, goTo))
     ] : []);
     later.textContent = gaps.length ? `還有 ${gaps.length} 項沒填，可以先傳。` : "";
-    for (const list of LISTS)
-      sections[list].mark();
+    for (const list2 of LISTS)
+      sections[list2].mark();
   };
-  function section(list) {
-    const { title, add, icon: name } = SECTIONS[list];
+  function section(list2) {
+    const { title, add, icon: name } = SECTIONS[list2];
     let grid = null;
     const count = h("span", { class: "muted" });
     const lacking = gapBadge(goTo);
     const body = h("div", {});
     const status = h("p", { class: "small notes", role: "status" });
-    const say = (text) => status.replaceChildren(text);
+    const say = (text2) => status.replaceChildren(text2);
     const el = h("section", { "aria-label": title }, h("div", { class: "section-head" }, h("h2", {}, icon(name), title, count), lacking.el), body, status);
     const tools = h("div", { class: "row tight" });
     el.append(tools);
     const mark = () => {
-      const here = gaps.filter((g) => g.list === list);
-      const n = filledRows(list).length;
+      const here = gaps.filter((g) => g.list === list2);
+      const n = filledRows(list2).length;
       count.textContent = n ? ` ${n}` : "";
       lacking.set(here);
-      if (list === "departures" && back)
+      if (list2 === "departures" && back)
         return markBack(here);
       body.querySelectorAll("details.card").forEach((card, index) => {
         const keys = here.flatMap((g) => g.cell?.index === index ? [g.cell.key] : []);
@@ -28960,7 +28960,7 @@ function show(cls, answers) {
     };
     const draw = (opened, open = new Set) => {
       status.replaceChildren();
-      if (list === "departures" && back) {
+      if (list2 === "departures" && back) {
         grid = null;
         body.replaceChildren(sameBox(), backForm());
         tools.replaceChildren();
@@ -28968,26 +28968,26 @@ function show(cls, answers) {
         return;
       }
       if (!asGrid)
-        answers[list] = answers[list].filter((r) => r === opened || !isBlankRow(r));
+        answers[list2] = answers[list2].filter((r) => r === opened || !isBlankRow(r));
       grid = asGrid ? formGrid({
         title,
         add,
-        cols: cols[list],
-        rows: answers[list],
+        cols: cols[list2],
+        rows: answers[list2],
         types: cls.types,
         names,
-        blank: blankOf(list),
-        fresh: freshOf(list),
+        blank: blankOf(list2),
+        fresh: freshOf(list2),
         changed: () => changed(),
         deleted: (what) => showUndoButtonToast(`已刪除${what}`, undo),
-        lacking: (index, key) => gaps.some((g) => g.list === list && g.cell?.index === index && g.cell.key === key),
+        lacking: (index, key) => gaps.some((g) => g.list === list2 && g.cell?.index === index && g.cell.key === key),
         note: say
       }) : null;
-      body.replaceChildren(...list === "departures" ? [sameBox()] : [], grid?.el ?? cardsOf(list, draw, opened, open));
+      body.replaceChildren(...list2 === "departures" ? [sameBox()] : [], grid?.el ?? cardsOf(list2, draw, opened, open));
       tools.replaceChildren(...asGrid ? [] : [
         iconButtonText("plus", add, () => {
-          const row = freshOf(list)();
-          answers[list].push(row);
+          const row = freshOf(list2)();
+          answers[list2].push(row);
           changed();
           draw(row);
           const card = body.querySelector("details:last-of-type");
@@ -29002,14 +29002,14 @@ function show(cls, answers) {
       redraw: () => {
         const at = grid?.at();
         const cards = [...body.querySelectorAll("details.card")];
-        draw(undefined, new Set(cards.flatMap((c, i) => c.hasAttribute("open") ? [i] : [])));
+        draw(undefined, new Set(cards.flatMap((c, i2) => c.hasAttribute("open") ? [i2] : [])));
         if (at)
           grid?.goTo(at.row, at.key);
       },
       mark,
       goTo: (cell) => {
-        draw(cell && answers[list][cell.index]);
-        if (list === "departures" && back) {
+        draw(cell && answers[list2][cell.index]);
+        if (list2 === "departures" && back) {
           const select = backBox.querySelector(`[data-key=${cell?.key ?? "slot"}]`);
           return select?.closest(".field")?.querySelector("button, input")?.focus();
         }
@@ -29074,8 +29074,8 @@ function show(cls, answers) {
       asGrid = !asGrid;
       drawAll();
     }));
-    for (const list of LISTS)
-      sections[list].draw();
+    for (const list2 of LISTS)
+      sections[list2].draw();
     drawGaps();
   };
   const problems = h("p", { class: "error", role: "alert" });
@@ -29083,27 +29083,27 @@ function show(cls, answers) {
   function firstProblem() {
     if (!answers.contact.name.trim())
       return { text: "請填聯絡人姓名。" };
-    for (const list of LISTS)
-      for (const [index, row] of answers[list].entries()) {
+    for (const list2 of LISTS)
+      for (const [index, row] of answers[list2].entries()) {
         if (isBlankRow(row))
           continue;
-        const where = `${SECTIONS[list].title}第 ${index + 1} 列`;
-        if (list === "participants") {
+        const where = `${SECTIONS[list2].title}第 ${index + 1} 列`;
+        if (list2 === "participants") {
           for (const key of ["gender", "name"])
             if (!String(row[key] ?? "").trim())
               return {
                 text: `${where}：請填${key === "name" ? "姓名" : "性別"}。`,
-                at: { list, cell: { index, key } }
+                at: { list: list2, cell: { index, key } }
               };
         }
-        for (const c of cols[list]) {
+        for (const c of cols[list2]) {
           if (c.bool)
             continue;
           const checked = checkCell(c, String(row[c.key] ?? ""));
           if ("error" in checked)
             return {
               text: `${where}：${checked.error}`,
-              at: { list, cell: { index, key: c.key } }
+              at: { list: list2, cell: { index, key: c.key } }
             };
         }
       }
@@ -29132,8 +29132,8 @@ function show(cls, answers) {
     if (!answers.at)
       changed();
     const filled = { ...answers };
-    for (const list of LISTS)
-      filled[list] = filledRows(list).map((r) => fitRow(r, cols[list]));
+    for (const list2 of LISTS)
+      filled[list2] = filledRows(list2).map((r) => fitRow(r, cols[list2]));
     return [
       `${cls.name ? `【${cls.name}】` : ""}報名表`,
       `聯絡人：${filled.contact.name.trim()}，${filled.participants.length} 人`,
@@ -29143,14 +29143,14 @@ function show(cls, answers) {
 `);
   }
   const collector = cls.collector.name || "收報名表的人";
-  async function copy(text) {
+  async function copy(text2) {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(text2);
       unsent = false;
       result.replaceChildren(h("p", {}, `已複製。請到 WhatsApp 貼上，傳給 ${collector}。`));
     } catch {
       const area = h("textarea", { rows: 5, readonly: true, "aria-label": "報名鏈接" });
-      area.value = text;
+      area.value = text2;
       result.replaceChildren(h("p", {}, "請長按下面的文字，全選並複製："), area);
       area.select();
     }
@@ -29158,10 +29158,10 @@ function show(cls, answers) {
   const send = () => {
     if (!complete())
       return;
-    const text = message();
+    const text2 = message();
     unsent = false;
     const { phone } = cls.collector;
-    location.href = `whatsapp://send?${phone ? `phone=${phone}&` : ""}text=${encodeURIComponent(text)}`;
+    location.href = `whatsapp://send?${phone ? `phone=${phone}&` : ""}text=${encodeURIComponent(text2)}`;
     result.replaceChildren(h("p", {}, "WhatsApp 沒有打開的話，請按「複製鏈接」，再到 WhatsApp 貼上。"));
   };
   const contactBox = h("div", { class: "contact" });
@@ -29181,7 +29181,7 @@ function show(cls, answers) {
   }));
   drawContact();
   drawHistory();
-  root.replaceChildren(h("h1", {}, `${cls.name}報名表`), h("p", { class: "muted" }, [datesOf(cls), cls.place].filter(Boolean).join("　")), h("button", { type: "button", class: "link muted small privacy", onClick: explainLink }, icon("info"), "不會上傳資料"), h("section", {}, h("h2", {}, icon("phone"), "聯絡人"), contactBox), h("div", { class: "form-tools" }, guide, view), historyBar, ...LISTS.map((list) => sections[list].el), h("div", { class: "form-send" }, problems, result, later, iconButtonText("copy", "複製鏈接", () => {
+  root.replaceChildren(h("h1", {}, `${cls.name}報名表`), h("p", { class: "muted" }, [datesOf(cls), cls.place].filter(Boolean).join("　")), h("button", { type: "button", class: "link muted small privacy", onClick: explainLink }, icon("info"), "不會上傳資料"), h("section", {}, h("h2", {}, icon("phone"), "聯絡人"), contactBox), h("div", { class: "form-tools" }, guide, view), historyBar, ...LISTS.map((list2) => sections[list2].el), h("div", { class: "form-send" }, problems, result, later, iconButtonText("copy", "複製鏈接", () => {
     problems.textContent = "";
     copy(message());
   }), h("button", { type: "button", class: "primary send-whatsapp", onClick: send }, whatsappLogo(), h("span", {}, h("span", {}, "用 WhatsApp"), " ", h("span", {}, cls.collector.name ? `傳給 ${cls.collector.name}` : "傳送")))));
